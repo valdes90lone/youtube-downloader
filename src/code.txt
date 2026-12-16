@@ -1,0 +1,212 @@
+index.css : 
+@import "tailwindcss";
+@plugin "daisyui" {
+  themes: false;
+}
+
+/*
+  Thème DaisyUI "media-downloader"
+  Palette imposée par le cahier des charges (section 9).
+*/
+
+@font-face {
+  font-family: "Mont";
+  src: url("/src/assets/font/Montserrat-VariableFont_wght.ttf");
+}
+@plugin "daisyui/theme" {
+  name: "media-downloader";
+  default: true;
+  prefersdark: true;
+  color-scheme: dark;
+
+  --color-base-100: #111827;
+  --color-base-200: #1f2937;
+  --color-base-300: #374151;
+  --color-base-content: #f9fafb;
+
+  --color-primary: #22c55e;
+  --color-primary-content: #052e14;
+
+  --color-secondary: #16a34a;
+  --color-secondary-content: #f0fdf4;
+
+  --color-accent: #4ade80;
+  --color-accent-content: #052e14;
+
+  --color-neutral: #1f2937;
+  --color-neutral-content: #f9fafb;
+
+  --color-info: #38bdf8;
+  --color-info-content: #062634;
+
+  --color-success: #22c55e;
+  --color-success-content: #052e14;
+
+  --color-warning: #facc15;
+  --color-warning-content: #3f2d00;
+
+  --color-error: #f87171;
+  --color-error-content: #450a0a;
+
+  --radius-selector: 0.5rem;
+  --radius-field: 0.625rem;
+  --radius-box: 1rem;
+
+  --border: 1px;
+  --depth: 1;
+  --noise: 0;
+}
+
+@theme {
+  --font-sans: "Mont", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Barre de défilement discrète, cohérente avec le thème sombre */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background-color: var(--color-base-300);
+  border-radius: 999px;
+}
+
+/* Empêche tout débordement horizontal sur mobile (contrainte section 8) */
+html,
+body,
+#root {
+  max-width: 100vw;
+  overflow-x: hidden;
+}
+
+/* Utilitaire pour tronquer proprement les titres longs sur 2 lignes */
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+#root {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+}
+
+App.tsx : 
+import Header from "./components/Header";
+import Sidebar from "./components/Sidebar";
+
+function App() {
+  return (
+    <>
+      <Sidebar />
+      <div className="main-screen w-225">
+        <Header />
+      </div>
+    </>
+  );
+}
+
+export default App;
+
+
+Header.tsx : 
+import { faBars } from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+
+function Header() {
+  return (
+    <header className="flex justify-between items-center fixed border border-b border-x-0 inset-x-0 py-4 px-[8%] shadow-2xl">
+      <div className="flex gap-2">
+        <button className="lg:hidden badge badge-soft cursor-pointer rounded">
+          <FontAwesomeIcon icon={faBars} />
+        </button>
+
+        <a href="#">
+          <h1 className="font-semibold">VIDEO DOWNLOADER</h1>
+          <p className="hidden lg:inline">
+            Télécharger vos vidéos en quelques étapes
+          </p>
+        </a>
+      </div>
+
+      <div className="">
+        <span className="badge badge-soft flex gap-2 p-3 rounded-xl">
+          <span className="status status-error"></span>
+          <span className="hidden lg:inline">Backend Indisponible</span>
+        </span>
+        
+      </div>
+    </header>
+  );
+}
+
+export default Header;
+
+Sidebar.tsx  : 
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import {
+  faDownload,
+  faClockRotateLeft,
+  faGear,
+  faXmark,
+  faCircleInfo,
+  faClose,
+} from "@fortawesome/free-solid-svg-icons";
+
+const NAV_ITEMS = [
+  {
+    id: "downloader",
+    label: "Téléchargement",
+    icon: faDownload,
+    disabled: false,
+  },
+  {
+    id: "history",
+    label: "Historique",
+    icon: faClockRotateLeft,
+    disabled: false,
+  },
+  // Détail exact de l'interface de paramètres : information non fournie.
+  { id: "settings", label: "Paramètres", icon: faGear, disabled: true },
+];
+
+function Sidebar() {
+  return (
+    <aside className="sidebar hidden lg:flex w-75 h-screen bg-black relative">
+      <div className="flex flex-col gap-4 items-start pt-8 px-8">
+        <div className="flex gap-2 items-center font-semibold">
+          <FontAwesomeIcon icon={faDownload} />
+          <p>Media Downloader</p>
+        </div>
+
+        {NAV_ITEMS.map((item) => {
+          return (
+            <button className="btn btn-primary btn-soft">
+              <FontAwesomeIcon icon={item.icon} key={item.label}/>
+              <span>{item.label}</span>
+            </button>
+          );
+        })}
+
+        <button className="absolute right-3 badge badge-soft rounded-xl p-2 cursor-pointer lg:hidden">
+          <FontAwesomeIcon icon={faClose} />
+        </button>
+      </div>
+    </aside>
+  );
+}
+export default Sidebar;
