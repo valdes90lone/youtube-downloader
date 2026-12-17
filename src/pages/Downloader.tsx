@@ -1,13 +1,12 @@
-
-import { useState } from "react";
+import { act, useState } from "react";
 import type { SubmitEvent } from "react";
-
-
 
 import Stepper from "../components/Stepper";
 import DownloadForm from "../components/DownloadForm";
 
 import { type StepId } from "../types/download";
+import VideoPreview from "../components/VideoPreview";
+import { MOCK_VIDEO } from "../data/downloadMock";
 
 function Downloader() {
   const [activeStep, setActiveStep] = useState<StepId>("url");
@@ -20,9 +19,7 @@ function Downloader() {
     setError(null);
   };
 
-  const handleAnalyze = async (
-    event: SubmitEvent<HTMLFormElement>
-  ) => {
+  const handleAnalyze = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     if (!url.trim()) return;
@@ -50,9 +47,7 @@ function Downloader() {
     if (isYouTubeUrl) {
       setActiveStep("formats");
     } else {
-      setError(
-        "Impossible d'analyser cette URL. Vérifie le lien et réessaie."
-      );
+      setError("Impossible d'analyser cette URL. Vérifie le lien et réessaie.");
     }
 
     setIsAnalyzing(false);
@@ -60,17 +55,20 @@ function Downloader() {
 
   return (
     <main className="flex w-full flex-col items-center gap-8 pt-16">
-
       <Stepper currentStep={activeStep} />
 
-      <DownloadForm
-        url={url}
-        onUrlChange={handleUrlChange}
-        onSubmit={handleAnalyze}
-        isAnalyzing={isAnalyzing}
-        error={error}
-      />
-
+      {activeStep === "url" && (
+        <DownloadForm
+          url={url}
+          onUrlChange={handleUrlChange}
+          onSubmit={handleAnalyze}
+          isAnalyzing={isAnalyzing}
+          error={error}
+        />
+      )}
+      {activeStep === "formats" && <VideoPreview {...MOCK_VIDEO} />}
+      {}
+      {}
     </main>
   );
 }
