@@ -16,3 +16,10 @@ export type WorkflowStep = {
   icon : IconDefinition
 }; 
   
+export type VideoInfo = { 
+  title: string; 
+  platform: string; 
+  duration: string; 
+  thumbnailUrl: string; 
+  author: string; 
+}; 

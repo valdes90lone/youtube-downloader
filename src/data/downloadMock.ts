@@ -1,5 +1,5 @@
-import {type WorkflowStep } from "../types/download";
-import { faDownload, faFolder, faLink, faSliders, faClockRotateLeft, faGear, type IconDefinition } from "@fortawesome/free-solid-svg-icons";
+import {type WorkflowStep, type VideoInfo} from "../types/download";
+import { faDownload, faFolder, faLink, faSliders, faClockRotateLeft, faGear, } from "@fortawesome/free-solid-svg-icons";
 
 export const WORKFLOW_STEPS: WorkflowStep[] = [ 
   { id: "url", number: 1, label: "URL", description: "Lien de la vidéo", icon : faLink }, 
@@ -24,3 +24,11 @@ export const NAV_ITEMS = [
   // Détail exact de l'interface de paramètres : information non fournie.
   { id: "settings", label: "Paramètres", icon: faGear, disabled: true },
 ];
+
+export const MOCK_VIDEO: VideoInfo = { 
+  title: "Créer une interface web moderne avec React", 
+  platform: "YouTube", 
+  duration: "12:45", 
+  thumbnailUrl: "/images/mock-video-thumbnail.jpg", 
+  author: "Frontend Academy", 
+}; 

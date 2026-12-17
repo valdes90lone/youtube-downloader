@@ -1,59 +1,82 @@
+
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { WORKFLOW_STEPS } from "../data/downloadMock";
 import { faCheck } from "@fortawesome/free-solid-svg-icons";
 
-console.log(WORKFLOW_STEPS);
+import { WORKFLOW_STEPS } from "../data/downloadMock";
+import type { StepId } from "../types/download";
 
-type Props = {
-  currentStep: string;
+type StepperProps = {
+  currentStep: StepId;
 };
 
-function Stepper({ currentStep }: Props) {
-  const findIndex = (step: string): number => {
-    return WORKFLOW_STEPS.findIndex((item) => step === item.id);
-  };
-  console.log(findIndex(currentStep));
+function Stepper({ currentStep }: StepperProps) {
+  const currentIndex = WORKFLOW_STEPS.findIndex(
+    (step) => step.id === currentStep
+  );
 
   return (
-    <>
-      <div className="flex  mt-6 ">
-        {WORKFLOW_STEPS.map((step) => {
-          return (
-            <div className="flex items-center" key={step.id}>
-              <div className="flex flex-col justify-center items-center  relative">
-                <span
-                  className={[
-                    "inline-flex items-center justify-center bg-base-300 h-8 w-8 p-3 rounded-[50%] border-2",
-                    findIndex(step.id) === 0 && "border-primary text-black",
-                    findIndex(currentStep) > findIndex(step.id) &&
-                      "border-primary text-black bg-primary",
-                    currentStep === step.id && "border-primary text-primary",
-                  ].join(" ")}
-                >
-                  <FontAwesomeIcon
-                    icon={
-                      findIndex(currentStep) > findIndex(step.id) &&
-                      findIndex(currentStep) !== 0
-                        ? faCheck
-                        : step.icon
-                    }
-                  />
-                </span>
-                <span className="text-sm">{step.label}</span>
-              </div>
+    <div className="mt-6 flex w-full max-w-3xl items-center justify-center px-4">
+
+      {WORKFLOW_STEPS.map((step, index) => {
+        const isCompleted = index < currentIndex;
+        const isActive = index === currentIndex;
+        const isUpcoming = index > currentIndex;
+
+        return (
+          <div
+            key={step.id}
+            className="flex flex-1 items-center last:flex-none"
+          >
+
+            <div className="flex flex-col items-center gap-2">
+
+              <span
+                className={[
+                  "flex h-9 w-9 items-center justify-center rounded-full border-2 transition-colors duration-300",
+                  isCompleted && "border-primary bg-primary text-primary-content",
+                  isActive && "border-primary bg-primary/10 text-primary",
+                  isUpcoming && "border-base-300 bg-base-200 text-base-content/50",
+                ]
+                  .filter(Boolean)
+                  .join(" ")}
+                aria-current={isActive ? "step" : undefined}
+              >
+                {isCompleted ? (
+                  <FontAwesomeIcon icon={faCheck} />
+                ) : (
+                  step.number
+                )}
+              </span>
+
+              <span
+                className={[
+                  "text-xs text-center sm:text-sm",
+                  isActive && "font-semibold text-primary",
+                  isUpcoming && "text-base-content/50",
+                ]
+                  .filter(Boolean)
+                  .join(" ")}
+              >
+                {step.label}
+              </span>
+
+            </div>
+
+            {index < WORKFLOW_STEPS.length - 1 && (
               <div
                 className={[
-                  "mx-2 text-base w-30 border border-x-0 border-t-0",
-                  step.number === 4 && "hidden",
-                  findIndex(currentStep) > findIndex(step.id) &&
-                    "border-primary",
+                  "mx-2 mb-6 h-0.5 flex-1 transition-colors duration-300",
+                  isCompleted ? "bg-primary" : "bg-base-300",
                 ].join(" ")}
-              ></div>
-            </div>
-          );
-        })}
-      </div>
-    </>
+              />
+            )}
+
+          </div>
+        );
+      })}
+
+    </div>
   );
 }
+
 export default Stepper;

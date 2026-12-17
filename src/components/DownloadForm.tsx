@@ -1,64 +1,90 @@
-import { faArrowRight, faSpinner } from "@fortawesome/free-solid-svg-icons";
+
+import type { SubmitEventHandler } from "react";
+
+import {
+  faArrowRight,
+  faSpinner,
+} from "@fortawesome/free-solid-svg-icons";
+
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 type DownloadFormProps = {
   url: string;
   onUrlChange: (value: string) => void;
+  onSubmit: SubmitEventHandler<HTMLFormElement>;
   isAnalyzing: boolean;
-  onAnalyzing: (value: boolean) => void;
   error: string | null;
 };
 
 function DownloadForm({
   url,
   onUrlChange,
-  onAnalyzing,
+  onSubmit,
   isAnalyzing,
   error,
 }: DownloadFormProps) {
   return (
-    <div className="flex flex-col bg-base-200 rounded-2xl shadow-2xl border p-5 gap-3  lg:mx-10">
-      <span className="font-semibold">Coller le lien de la vidéo</span>
-      <span className="text-sm">
-        Collez l'URL d'une vidéo pour en récupérer les informations et les
-        formats disponibles.
-      </span>
+    <div className="flex flex-col gap-3 rounded-2xl border border-base-300 bg-base-200 p-5 shadow-2xl lg:mx-10">
+
+      <div className="flex flex-col gap-1">
+        <label
+          htmlFor="video-url"
+          className="font-semibold"
+        >
+          Coller le lien de la vidéo
+        </label>
+
+        <p className="text-sm text-base-content/70">
+          Collez l'URL d'une vidéo pour en récupérer les
+          informations et les formats disponibles.
+        </p>
+      </div>
+
       <form
-        className="flex gap-2 flex-col lg:flex-row"
-        onSubmit={(e) => {
-          e.preventDefault();
-          const form = new FormData(e.currentTarget as HTMLFormElement);
-          const target = e.currentTarget;
-          const url = form.get("url");
-          console.log(url);
-          target.reset();
-          onAnalyzing(true);
-        }}
+        className="flex flex-col gap-2 lg:flex-row"
+        onSubmit={onSubmit}
       >
         <input
+          id="video-url"
           type="url"
-          value={url}
           name="url"
-          onChange={(e) => onUrlChange(e.target.value)}
+          value={url}
+          onChange={(event) => onUrlChange(event.target.value)}
           disabled={isAnalyzing}
           className="input w-full"
           placeholder="https://exemple.com/regarder/ma-video"
-          required
           autoComplete="off"
+          required
+          aria-invalid={Boolean(error)}
+          aria-describedby={error ? "url-error" : undefined}
         />
+
         <button
-          className="btn btn-primary"
-          disabled={url.trim() === "" || isAnalyzing}
+          type="submit"
+          className="btn btn-primary shrink-0"
+          disabled={!url.trim() || isAnalyzing}
         >
-          {isAnalyzing ? "Analyse en cours" : "Start Download"}
+          {isAnalyzing ? "Analyse en cours..." : "Analyser le lien"}
+
           <FontAwesomeIcon
             icon={isAnalyzing ? faSpinner : faArrowRight}
             spin={isAnalyzing}
           />
         </button>
       </form>
-      {error && <div className="alert alert-error alert-soft">{error?.toString()}</div>}
+
+      {error && (
+        <div
+          id="url-error"
+          role="alert"
+          className="alert alert-error alert-soft"
+        >
+          {error}
+        </div>
+      )}
+
     </div>
   );
 }
+
 export default DownloadForm;
