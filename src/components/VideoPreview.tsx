@@ -1,5 +1,5 @@
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { type MediaFormat, type VideoInfo } from "../types/download";
+import type { MediaFormat, VideoInfo } from "../types/download";
 import {
   faArrowRight,
   faFileAudio,
@@ -14,6 +14,7 @@ type VideoPreviewProps = {
   onFormatChange: (format: MediaFormat | null) => void;
   onContinue: () => void;
 };
+
 type Option = "video" | "audio";
 
 function VideoPreview({
@@ -31,48 +32,60 @@ function VideoPreview({
       onFormatChange(format);
     }
   }
-  if (!videoInfo) return;
+
+  if (!videoInfo) return null;
+
+  const visibleFormats =
+    display === "video" ? videoInfo.videoFormats : videoInfo.audioFormats;
 
   return (
-    <div className="bg-base-200 border p-5 flex flex-col rounded-2xl border-base-300  justify-center gap-4">
-      <div className="flex flex-col lg:flex-row gap-3">
+    <section className="mx-auto flex w-full min-w-0 max-w-4xl flex-col justify-center gap-4 rounded-2xl border border-base-300 bg-base-200 p-4 sm:p-5">
+      <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-center">
         <img
-          src={videoInfo?.thumbnailUrl}
-          alt=""
-          className="w-50 rounded-2xl shadow-2xl transition-transform duration-400  cursor-pointer hover:scale-105 "
+          src={videoInfo.thumbnailUrl}
+          alt={`Miniature de la vidéo : ${videoInfo.title}`}
+          className="aspect-video w-full max-w-sm rounded-2xl object-cover shadow-xl sm:w-56 sm:shrink-0"
         />
-        <div className="flex flex-col gap-3 items-center justify-center">
-          <span className="font-semibold block">{videoInfo?.title}</span>
-          <div className="flex gap-2 flex-wrap">
-            <span className=" badge badge-primary badge-soft">
-              {videoInfo?.duration}
-            </span>
 
-            <span className="badge badge-accent">{videoInfo?.author}</span>
+        <div className="flex min-w-0 flex-col items-start justify-center gap-3">
+          <h2 className="line-clamp-2 break-words font-semibold">
+            {videoInfo.title}
+          </h2>
+
+          <div className="flex flex-wrap gap-2">
+            <span className="badge badge-primary badge-soft">
+              {videoInfo.duration}
+            </span>
+            <span className="badge badge-accent">{videoInfo.author}</span>
             <span className="badge badge-error badge-soft">
-              {videoInfo?.platform}
+              {videoInfo.platform}
             </span>
           </div>
         </div>
       </div>
 
-      <div className="flex flex-col gap-2">
-        <div className="flex gap-2">
+      <div className="flex min-w-0 flex-col gap-3">
+        <div className="flex flex-wrap gap-2">
           <button
+            type="button"
             className={[
-              "btn btn-soft",
-              display === "video" && "btn btn-primary",
-            ].join("")}
+              "btn",
+              display === "video" ? "btn-primary" : "btn-soft",
+            ].join(" ")}
+            aria-pressed={display === "video"}
             onClick={() => setDisplay("video")}
           >
             <FontAwesomeIcon icon={faVideo} />
-            <span>Video</span>
+            <span>Vidéo</span>
           </button>
+
           <button
+            type="button"
             className={[
-              "btn btn-soft",
-              display === "audio" && "btn btn-primary",
-            ].join("")}
+              "btn",
+              display === "audio" ? "btn-primary" : "btn-soft",
+            ].join(" ")}
+            aria-pressed={display === "audio"}
             onClick={() => setDisplay("audio")}
           >
             <FontAwesomeIcon icon={faFileAudio} />
@@ -80,29 +93,20 @@ function VideoPreview({
           </button>
         </div>
 
-        <div className="flex flex-col border rounded-2xl border-base-300">
-          {display === "video" ? (
-            <div>
-              {videoInfo.videoFormats.map((row) => (
-                <Row
-                  key={row.id}
-                  format={row}
-                  selected={selectedFormat?.id === row.id}
-                  onToggle={toggleSelectRow}
-                />
-              ))}
-            </div>
+        <div className="w-full min-w-0 overflow-hidden rounded-2xl border border-base-300">
+          {visibleFormats.length > 0 ? (
+            visibleFormats.map((format) => (
+              <Row
+                key={format.id}
+                format={format}
+                selected={selectedFormat?.id === format.id}
+                onToggle={toggleSelectRow}
+              />
+            ))
           ) : (
-            <div>
-              {videoInfo.audioFormats.map((row) => (
-                <Row
-                  key={row.id}
-                  format={row}
-                  selected={selectedFormat?.id === row.id}
-                  onToggle={toggleSelectRow}
-                />
-              ))}
-            </div>
+            <p className="p-4 text-sm text-base-content/60">
+              Aucun format {display === "video" ? "vidéo" : "audio"} disponible.
+            </p>
           )}
         </div>
       </div>
@@ -116,7 +120,7 @@ function VideoPreview({
         <span>Continuer</span>
         <FontAwesomeIcon icon={faArrowRight} />
       </button>
-    </div>
+    </section>
   );
 }
 
