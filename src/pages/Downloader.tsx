@@ -1,14 +1,18 @@
 import { useState } from "react";
-import type { SubmitEvent } from "react";
+import type { ComponentProps } from "react";
 
 import Stepper from "../components/Stepper";
 import DownloadForm from "../components/DownloadForm";
-
-import { type formatArray, type StepId } from "../types/download";
 import VideoPreview from "../components/VideoPreview";
+
+import type { MediaFormat, StepId } from "../types/download";
 import { MOCK_VIDEO } from "../data/downloadMock";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faFolderClosed } from "@fortawesome/free-solid-svg-icons";
+
+type FormSubmitHandler = NonNullable<
+  ComponentProps<"form">["onSubmit"]
+>;
 
 function Downloader() {
   const [activeStep, setActiveStep] = useState<StepId>("url");
@@ -24,43 +28,47 @@ function Downloader() {
     setError(null);
   };
 
-  const handleAnalyze = async (event: SubmitEvent<HTMLFormElement>) => {
+  const handleAnalyze: FormSubmitHandler = async (event) => {
     event.preventDefault();
 
     if (!url.trim()) return;
 
     setIsAnalyzing(true);
     setError(null);
+    setSelectedFormat(null);
 
-    // Simulation d'une analyse
-    await new Promise((resolve) => setTimeout(resolve, 1200));
+    try {
+      await new Promise((resolve) => setTimeout(resolve, 1200));
 
-    const isYouTubeUrl = (() => {
-      try {
-        const hostname = new URL(url).hostname;
+      const isYouTubeUrl = (() => {
+        try {
+          const hostname = new URL(url).hostname;
 
-        return (
-          hostname === "youtube.com" ||
-          hostname.endsWith(".youtube.com") ||
-          hostname === "youtu.be"
-        );
-      } catch {
-        return false;
+          return (
+            hostname === "youtube.com" ||
+            hostname.endsWith(".youtube.com") ||
+            hostname === "youtu.be"
+          );
+        } catch {
+          return false;
+        }
+      })();
+
+      if (!isYouTubeUrl) {
+        setError("Impossible d'analyser cette URL. Vérifie le lien et réessaie.");
+        return;
       }
-    })();
 
-    if (isYouTubeUrl) {
       setActiveStep("formats");
-    } else {
-      setError("Impossible d'analyser cette URL. Vérifie le lien et réessaie.");
+    } catch {
+      setError("Une erreur inattendue est survenue pendant l'analyse.");
+    } finally {
+      setIsAnalyzing(false);
     }
-
-    setIsAnalyzing(false);
   };
- 
 
   return (
-    <main className="flex w-full flex-col items-center gap-8 pt-16">
+    <main className="mx-auto flex w-full min-w-0 max-w-7xl flex-col items-center gap-8 px-3 py-8 sm:px-6 lg:px-8">
       <Stepper currentStep={activeStep} />
 
       {activeStep === "url" && (
@@ -72,6 +80,7 @@ function Downloader() {
           error={error}
         />
       )}
+
       {activeStep === "formats" && (
         <VideoPreview
           videoInfo={MOCK_VIDEO}
@@ -79,18 +88,19 @@ function Downloader() {
           onFormatChange={setSelectedFormat}
           onContinue={() => {
             if (!selectedFormat) return;
-
             setActiveStep("folder");
           }}
         />
       )}
+
       {activeStep === "folder" && (
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col items-center gap-3">
           <FontAwesomeIcon
             icon={faFolderClosed}
             className="text-8xl text-primary"
           />
           <button
+            type="button"
             className="btn btn-primary"
             onClick={() => setActiveStep("download")}
           >
@@ -98,7 +108,6 @@ function Downloader() {
           </button>
         </div>
       )}
-      {}
     </main>
   );
 }
