@@ -4,7 +4,7 @@ import type { SubmitEvent } from "react";
 import Stepper from "../components/Stepper";
 import DownloadForm from "../components/DownloadForm";
 
-import { type formatArray, type StepId } from "../types/download";
+import { type MediaFormat, type StepId } from "../types/download";
 import VideoPreview from "../components/VideoPreview";
 import { MOCK_VIDEO } from "../data/downloadMock";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
