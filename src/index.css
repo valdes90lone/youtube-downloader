@@ -12,6 +12,7 @@
   font-family: "Mont";
   src: url("/src/assets/font/Montserrat-VariableFont_wght.ttf");
 }
+
 @plugin "daisyui/theme" {
   name: "media-downloader";
   default: true;
@@ -66,11 +67,12 @@ html {
 }
 
 body {
+  margin: 0;
+  min-width: 320px;
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
 }
 
-/* Barre de défilement discrète, cohérente avec le thème sombre */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -83,23 +85,23 @@ body {
   border-radius: 999px;
 }
 
-/* Empêche tout débordement horizontal sur mobile (contrainte section 8) */
+/* Le shell React gère la largeur : aucune grille fixe sur #root. */
 html,
 body,
 #root {
-  max-width: 100vw;
-  overflow-x: hidden;
+  width: 100%;
+  min-height: 100%;
+  max-width: 100%;
+  overflow-x: clip;
 }
 
-/* Utilitaire pour tronquer proprement les titres longs sur 2 lignes */
+#root {
+  min-height: 100vh;
+}
+
 .line-clamp-2 {
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-}
-
-#root {
-  display: grid;
-  grid-template-columns: 300px 1fr;
 }
