@@ -15,7 +15,9 @@ function Downloader() {
   const [url, setUrl] = useState("");
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [format, setActiveFormat] = useState<formatArray | null>(null);
+  const [selectedFormat, setSelectedFormat] = useState<MediaFormat | null>(
+    null,
+  );
 
   const handleUrlChange = (value: string) => {
     setUrl(value);
@@ -55,9 +57,7 @@ function Downloader() {
 
     setIsAnalyzing(false);
   };
-  if (activeStep === "folder") {
-    console.log(format);
-  }
+ 
 
   return (
     <main className="flex w-full flex-col items-center gap-8 pt-16">
@@ -75,9 +75,13 @@ function Downloader() {
       {activeStep === "formats" && (
         <VideoPreview
           videoInfo={MOCK_VIDEO}
-          onContinue={() => setActiveStep("folder")}
-          format={format}
-          onFormatChange={setActiveFormat}
+          selectedFormat={selectedFormat}
+          onFormatChange={setSelectedFormat}
+          onContinue={() => {
+            if (!selectedFormat) return;
+
+            setActiveStep("folder");
+          }}
         />
       )}
       {activeStep === "folder" && (

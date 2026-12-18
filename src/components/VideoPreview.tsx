@@ -1,5 +1,5 @@
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { type formatArray, type VideoInfo } from "../types/download";
+import { type MediaFormat, type VideoInfo } from "../types/download";
 import {
   faArrowRight,
   faFileAudio,
@@ -10,38 +10,28 @@ import Row from "./Row";
 
 type VideoPreviewProps = {
   videoInfo: VideoInfo | null;
-  format: formatArray | null;
-  onFormatChange: (format: formatArray) => void;
+  selectedFormat: MediaFormat | null;
+  onFormatChange: (format: MediaFormat | null) => void;
   onContinue: () => void;
 };
 type Option = "video" | "audio";
 
 function VideoPreview({
   videoInfo,
-  format,
+  selectedFormat,
   onFormatChange,
   onContinue,
 }: VideoPreviewProps) {
   const [display, setDisplay] = useState<Option>("video");
-  const [selectedRow, setSelectedRow] = useState<Set<string>>(new Set());
 
-  function toggleSelectRow(id: string, f: formatArray) {
-    const selected = new Set(selectedRow);
-    const isSelected = f?.id === id;
-    console.log(isSelected);
-
-    if (selected.size > 0) {
-      selected.clear();
-      selected.add(id);
+  function toggleSelectRow(format: MediaFormat) {
+    if (selectedFormat?.id === format.id) {
+      onFormatChange(null);
     } else {
-      selected.add(id);
-    }
-    setSelectedRow(selected);
-    if (isSelected) {
-      onFormatChange(f);
-      console.log(format);
+      onFormatChange(format);
     }
   }
+  if (!videoInfo) return;
 
   return (
     <div className="bg-base-200 border p-5 flex flex-col rounded-2xl border-base-300  justify-center gap-4">
@@ -93,37 +83,34 @@ function VideoPreview({
         <div className="flex flex-col border rounded-2xl border-base-300">
           {display === "video" ? (
             <div>
-              {videoInfo?.videoFormats.map((row) => {
-                return (
-                  <Row
-                    selectedRow={selectedRow}
-                    formatArray={row}
-                    toggleSelectRow={toggleSelectRow}
-                    key={row.id}
-                  />
-                );
-              })}
+              {videoInfo.videoFormats.map((row) => (
+                <Row
+                  key={row.id}
+                  format={row}
+                  selected={selectedFormat?.id === row.id}
+                  onToggle={toggleSelectRow}
+                />
+              ))}
             </div>
           ) : (
             <div>
-              {videoInfo?.audioFormats.map((row) => {
-                return (
-                  <Row
-                    selectedRow={selectedRow}
-                    formatArray={row}
-                    toggleSelectRow={toggleSelectRow}
-                    key={row.id}
-                  />
-                );
-              })}
+              {videoInfo.audioFormats.map((row) => (
+                <Row
+                  key={row.id}
+                  format={row}
+                  selected={selectedFormat?.id === row.id}
+                  onToggle={toggleSelectRow}
+                />
+              ))}
             </div>
           )}
         </div>
       </div>
 
       <button
-        className="flex items-center gap-1 btn btn-primary self-end"
-        disabled={!selectedRow.size}
+        type="button"
+        className="btn btn-primary self-end"
+        disabled={!selectedFormat}
         onClick={onContinue}
       >
         <span>Continuer</span>

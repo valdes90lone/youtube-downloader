@@ -43,4 +43,4 @@ export type VideoInfo = {
   audioFormats: AudioFormat[];
 };
 
-export type formatArray = VideoFormat | AudioFormat;
+export type MediaFormat = VideoFormat | AudioFormat;
