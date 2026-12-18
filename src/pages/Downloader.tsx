@@ -1,18 +1,21 @@
-import { act, useState } from "react";
+import { useState } from "react";
 import type { SubmitEvent } from "react";
 
 import Stepper from "../components/Stepper";
 import DownloadForm from "../components/DownloadForm";
 
-import { type StepId } from "../types/download";
+import { type formatArray, type StepId } from "../types/download";
 import VideoPreview from "../components/VideoPreview";
 import { MOCK_VIDEO } from "../data/downloadMock";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faFolderClosed } from "@fortawesome/free-solid-svg-icons";
 
 function Downloader() {
   const [activeStep, setActiveStep] = useState<StepId>("url");
   const [url, setUrl] = useState("");
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [format, setActiveFormat] = useState<formatArray | null>(null);
 
   const handleUrlChange = (value: string) => {
     setUrl(value);
@@ -52,6 +55,9 @@ function Downloader() {
 
     setIsAnalyzing(false);
   };
+  if (activeStep === "folder") {
+    console.log(format);
+  }
 
   return (
     <main className="flex w-full flex-col items-center gap-8 pt-16">
@@ -66,8 +72,28 @@ function Downloader() {
           error={error}
         />
       )}
-      {activeStep === "formats" && <VideoPreview {...MOCK_VIDEO} />}
-      {}
+      {activeStep === "formats" && (
+        <VideoPreview
+          videoInfo={MOCK_VIDEO}
+          onContinue={() => setActiveStep("folder")}
+          format={format}
+          onFormatChange={setActiveFormat}
+        />
+      )}
+      {activeStep === "folder" && (
+        <div className="flex flex-col gap-3">
+          <FontAwesomeIcon
+            icon={faFolderClosed}
+            className="text-8xl text-primary"
+          />
+          <button
+            className="btn btn-primary"
+            onClick={() => setActiveStep("download")}
+          >
+            Continuer
+          </button>
+        </div>
+      )}
       {}
     </main>
   );

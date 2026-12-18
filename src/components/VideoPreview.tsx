@@ -1,102 +1,66 @@
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import {
-  type AudioFormat,
-  type VideoFormat,
-  type VideoInfo,
-} from "../types/download";
+import { type formatArray, type VideoInfo } from "../types/download";
 import {
   faArrowRight,
   faFileAudio,
   faVideo,
 } from "@fortawesome/free-solid-svg-icons";
 import { useState } from "react";
+import Row from "./Row";
 
-type VideoPreviewProps = VideoInfo;
+type VideoPreviewProps = {
+  videoInfo: VideoInfo | null;
+  format: formatArray | null;
+  onFormatChange: (format: formatArray) => void;
+  onContinue: () => void;
+};
 type Option = "video" | "audio";
 
-function VideoPreview(props: VideoPreviewProps,) {
+function VideoPreview({
+  videoInfo,
+  format,
+  onFormatChange,
+  onContinue,
+}: VideoPreviewProps) {
   const [display, setDisplay] = useState<Option>("video");
   const [selectedRow, setSelectedRow] = useState<Set<string>>(new Set());
 
-  function toggleSelectRow(id: string) {
+  function toggleSelectRow(id: string, f: formatArray) {
     const selected = new Set(selectedRow);
+    const isSelected = f?.id === id;
+    console.log(isSelected);
+
     if (selected.size > 0) {
       selected.clear();
       selected.add(id);
     } else {
       selected.add(id);
     }
-    console.log(selected);
-    
     setSelectedRow(selected);
-  }
-  function Row(props: VideoFormat | AudioFormat) {
-    if (props.kind === "video") {
-      
-      
-      return (
-        <div className="flex justify-between border w-full border-base-300 p-2 border-x-0 border-t-0 overflow-hidden">
-          <div className="flex items-center gap-2">
-            <input
-              checked={selectedRow.has(props.id)}
-              onChange={() => toggleSelectRow(props.id)}
-              type="checkbox"
-              className="checkbox checkbox-xs checkbox-primary"
-            />
-            <span>{props.quality}</span>
-          </div>
-          <div>
-            <span className="badge badge-soft badge-accent">
-              {props.extension}
-            </span>
-            <span className="badge badge-soft badge-info">
-              {props.fileSize}
-            </span>
-          </div>
-        </div>
-      );
-    } else {
-      return (
-        <div className="flex justify-between border w-full border-base-300 p-2 border-x-0 border-t-0">
-          <div className="flex items-center gap-2">
-            <input
-              checked={selectedRow.has(props.id)}
-              onChange={() => toggleSelectRow(props.id)}
-              type="checkbox"
-              className="checkbox checkbox-xs checkbox-primary"
-            />
-            <span>{props.bitrate}</span>
-          </div>
-          <div>
-            <span className="badge badge-soft badge-accent">
-              {props.extension}
-            </span>
-            <span className="badge badge-soft badge-info">
-              {props.fileSize}
-            </span>
-          </div>
-        </div>
-      );
+    if (isSelected) {
+      onFormatChange(f);
+      console.log(format);
     }
   }
+
   return (
     <div className="bg-base-200 border p-5 flex flex-col rounded-2xl border-base-300  justify-center gap-4">
       <div className="flex flex-col lg:flex-row gap-3">
         <img
-          src={props.thumbnailUrl}
+          src={videoInfo?.thumbnailUrl}
           alt=""
           className="w-50 rounded-2xl shadow-2xl transition-transform duration-400  cursor-pointer hover:scale-105 "
         />
         <div className="flex flex-col gap-3 items-center justify-center">
-          <span className="font-semibold block">{props.title}</span>
+          <span className="font-semibold block">{videoInfo?.title}</span>
           <div className="flex gap-2 flex-wrap">
             <span className=" badge badge-primary badge-soft">
-              {props.duration}
+              {videoInfo?.duration}
             </span>
 
-            <span className="badge badge-accent">{props.author}</span>
+            <span className="badge badge-accent">{videoInfo?.author}</span>
             <span className="badge badge-error badge-soft">
-              {props.platform}
+              {videoInfo?.platform}
             </span>
           </div>
         </div>
@@ -129,14 +93,28 @@ function VideoPreview(props: VideoPreviewProps,) {
         <div className="flex flex-col border rounded-2xl border-base-300">
           {display === "video" ? (
             <div>
-              {props.videoFormats.map((row) => {
-                return <Row {...row} key={row.id} />;
+              {videoInfo?.videoFormats.map((row) => {
+                return (
+                  <Row
+                    selectedRow={selectedRow}
+                    formatArray={row}
+                    toggleSelectRow={toggleSelectRow}
+                    key={row.id}
+                  />
+                );
               })}
             </div>
           ) : (
             <div>
-              {props.audioFormats.map((row) => {
-                return <Row {...row} key={row.id} />;
+              {videoInfo?.audioFormats.map((row) => {
+                return (
+                  <Row
+                    selectedRow={selectedRow}
+                    formatArray={row}
+                    toggleSelectRow={toggleSelectRow}
+                    key={row.id}
+                  />
+                );
               })}
             </div>
           )}
@@ -146,6 +124,7 @@ function VideoPreview(props: VideoPreviewProps,) {
       <button
         className="flex items-center gap-1 btn btn-primary self-end"
         disabled={!selectedRow.size}
+        onClick={onContinue}
       >
         <span>Continuer</span>
         <FontAwesomeIcon icon={faArrowRight} />
