@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { ComponentProps } from "react";
+import type { SubmitEventHandler } from "react";
 
 import Stepper from "../components/Stepper";
 import DownloadForm from "../components/DownloadForm";
@@ -10,9 +10,7 @@ import { MOCK_VIDEO } from "../data/downloadMock";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faFolderClosed } from "@fortawesome/free-solid-svg-icons";
 
-type FormSubmitHandler = NonNullable<
-  ComponentProps<"form">["onSubmit"]
->;
+type FormSubmitHandler = SubmitEventHandler
 
 function Downloader() {
   const [activeStep, setActiveStep] = useState<StepId>("url");

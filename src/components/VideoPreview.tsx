@@ -48,7 +48,7 @@ function VideoPreview({
         />
 
         <div className="flex min-w-0 flex-col items-start justify-center gap-3">
-          <h2 className="line-clamp-2 break-words font-semibold">
+          <h2 className="line-clamp-2 wrap-break-words font-semibold">
             {videoInfo.title}
           </h2>
 
