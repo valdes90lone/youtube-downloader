@@ -1,5 +1,5 @@
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faDownload, faClose } from "@fortawesome/free-solid-svg-icons";
+import { faClose } from "@fortawesome/free-solid-svg-icons";
 
 import type { Props } from "../types/download";
 import { NAV_ITEMS } from "../data/downloadMock";
@@ -10,20 +10,12 @@ function Sidebar({ open, onToggleSidebar }: Props) {
       id="app-sidebar"
       aria-label="Navigation principale"
       className={[
-        "fixed inset-y-16 left-0 z-40 h-[calc(100vh-4rem)] w-65 shrink-0 bg-base-200 transition-transform duration-300",
+        "fixed inset-y-0 left-0 z-[60] h-screen w-65 shrink-0 bg-base-200 transition-transform duration-300",
         open ? "translate-x-0" : "-translate-x-full",
-        "lg:sticky lg:inset-y-auto lg:left-auto lg:top-16 lg:h-[calc(100vh-4rem)] lg:translate-x-0",
+        "lg:sticky lg:inset-y-auto lg:left-auto lg:top-16 lg:z-40 lg:h-[calc(100vh-4rem)] lg:translate-x-0",
       ].join(" ")}
     >
       <div className="relative flex h-full flex-col items-start gap-4 overflow-y-auto px-6 pb-6 pt-8 sm:px-8">
-        <div className="flex items-center gap-2 font-semibold lg:hidden">
-          <FontAwesomeIcon
-            icon={faDownload}
-            className="rounded-xl bg-primary p-2 text-xl text-black"
-          />
-          <p>Media Downloader</p>
-        </div>
-
         <nav className="mt-2 flex w-full flex-col gap-3">
           {NAV_ITEMS.map((item) => (
             <button
