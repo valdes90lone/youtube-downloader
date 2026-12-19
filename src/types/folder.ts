@@ -1,4 +1,5 @@
-import type { MediaFormat } from "../types/download";
+import type { MediaFormat } from "./download";
+
 export type FolderOption = {
   id: string;
   name: string;
@@ -13,13 +14,9 @@ export type FolderSelection = {
 };
 
 export type FolderSelectorProps = {
-  selectedFormat: MediaFormat;
+  format: MediaFormat | null;
   selectedFolder: FolderSelection | null;
   folders: FolderOption[];
   onFolderChange: (folder: FolderSelection) => void;
   onContinue: () => void;
-<<<<<<< HEAD
 };
-=======
-};
->>>>>>> fix/responsive-layout-and-header
