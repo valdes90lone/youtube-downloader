@@ -19,16 +19,12 @@ function Row({ format, selected, onToggle }: RowProps) {
           className="checkbox checkbox-xs checkbox-primary"
         />
 
-        <span>
-          {isVideo
-            ? `${format.quality} `
-            : format.bitrate}
-        </span>
+        <span>{isVideo ? format.quality : format.bitrate}</span>
       </div>
 
       <div className="flex gap-2 flex-wrap">
         {isVideo && (
-          <span className="badge badge-soft badge-info">
+          <span className="hidden lg:flex badge badge-soft badge-info">
             {format.hasAudio ? "Avec audio" : "Vidéo seule"}
           </span>
         )}
@@ -37,9 +33,7 @@ function Row({ format, selected, onToggle }: RowProps) {
           {format.extension}
         </span>
 
-        <span className="badge badge-soft badge-info">
-          {format.fileSize}
-        </span>
+        <span className="badge badge-soft badge-info">{format.fileSize}</span>
       </div>
     </div>
   );

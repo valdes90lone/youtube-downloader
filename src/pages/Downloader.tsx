@@ -58,7 +58,7 @@ function Downloader() {
   };
 
   return (
-    <main className="flex w-full flex-col items-center gap-8 pt-16">
+    <main className="flex w-full flex-col  gap-8 ">
       <Stepper currentStep={activeStep} />
 
       {activeStep === "url" && (

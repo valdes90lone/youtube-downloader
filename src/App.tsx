@@ -4,17 +4,21 @@ import Sidebar from "./components/Sidebar";
 import Downloader from "./pages/Downloader";
 
 function App() {
-  const [isSidebarOpen, setisSidebarOpen] = useState(false);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
-  const handleOpen = () => {
-    setisSidebarOpen((prev) => !prev);
+  const handleToggleSidebar = () => {
+    setIsSidebarOpen((previous) => !previous);
+  };
+
+  const handleCloseSidebar = () => {
+    setIsSidebarOpen(false);
   };
 
   return (
     <>
-      <Header open={isSidebarOpen} onToggleSidebar={handleOpen} />
+      <Header open={isSidebarOpen} onToggleSidebar={handleToggleSidebar} />
 
-      <Sidebar open={isSidebarOpen} onToggleSidebar={handleOpen} />
+      <Sidebar open={isSidebarOpen} onToggleSidebar={handleCloseSidebar} />
 
       
         {/* Contenu principal de l'application */}
@@ -25,4 +29,3 @@ function App() {
 }
 
 export default App;
-

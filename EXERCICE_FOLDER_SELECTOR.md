@@ -55,3 +55,7 @@ Intégrer une étape de destination au workflow de youtube-downloader. Le code e
 
 ## Note
 Les chemins et l'espace disque sont fictifs. Le challenge porte sur React, TypeScript, l'architecture et l'interface, pas sur l'accès réel au système de fichiers.
+<<<<<<< HEAD
+=======
+
+>>>>>>> fix/responsive-layout-and-header

@@ -1,8 +1,8 @@
-import { type IconDefinition } from "@fortawesome/free-solid-svg-icons";
+import type { IconDefinition } from "@fortawesome/free-solid-svg-icons";
 
 export type Props = {
   open: boolean;
-  onToggleSidebar: (open: boolean) => void;
+  onToggleSidebar: () => void;
 };
 
 export type StepId = "url" | "formats" | "folder" | "download";

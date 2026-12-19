@@ -18,4 +18,8 @@ export type FolderSelectorProps = {
   folders: FolderOption[];
   onFolderChange: (folder: FolderSelection) => void;
   onContinue: () => void;
+<<<<<<< HEAD
 };
+=======
+};
+>>>>>>> fix/responsive-layout-and-header
