@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { ComponentProps } from "react";
+import type { SubmitEventHandler } from "react";
 
 import Stepper from "../components/Stepper";
 import DownloadForm from "../components/DownloadForm";
@@ -11,22 +11,24 @@ import type { FolderSelection } from "../types/folder";
 import { MOCK_VIDEO } from "../data/downloadMock";
 import { MOCK_FOLDERS } from "../data/folderMock";
 
-type FormSubmitHandler = NonNullable<ComponentProps<"form">["onSubmit"]>;
-
 function Downloader() {
   const [activeStep, setActiveStep] = useState<StepId>("url");
   const [url, setUrl] = useState("");
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [selectedFormat, setSelectedFormat] = useState<MediaFormat | null>(null);
-  const [selectedFolder, setSelectedFolder] = useState<FolderSelection | null>(null);
+  const [selectedFormat, setSelectedFormat] = useState<MediaFormat | null>(
+    null,
+  );
+  const [selectedFolder, setSelectedFolder] = useState<FolderSelection | null>(
+    null,
+  );
 
   const handleUrlChange = (value: string) => {
     setUrl(value);
     setError(null);
   };
 
-  const handleAnalyze: FormSubmitHandler = async (event) => {
+  const handleAnalyze: SubmitEventHandler = async (event) => {
     event.preventDefault();
     if (!url.trim()) return;
 
@@ -37,7 +39,11 @@ function Downloader() {
     const isYouTubeUrl = (() => {
       try {
         const hostname = new URL(url).hostname;
-        return hostname === "youtube.com" || hostname.endsWith(".youtube.com") || hostname === "youtu.be";
+        return (
+          hostname === "youtube.com" ||
+          hostname.endsWith(".youtube.com") ||
+          hostname === "youtu.be"
+        );
       } catch {
         return false;
       }
@@ -56,7 +62,13 @@ function Downloader() {
       <Stepper currentStep={activeStep} />
 
       {activeStep === "url" && (
-        <DownloadForm url={url} onUrlChange={handleUrlChange} onSubmit={handleAnalyze} isAnalyzing={isAnalyzing} error={error} />
+        <DownloadForm
+          url={url}
+          onUrlChange={handleUrlChange}
+          onSubmit={handleAnalyze}
+          isAnalyzing={isAnalyzing}
+          error={error}
+        />
       )}
 
       {activeStep === "formats" && (

@@ -7,7 +7,7 @@ import { NAV_ITEMS } from "../data/downloadMock";
 function Sidebar({ open, onToggleSidebar }: Props) {
   return (
     <aside
-      className={`${open ? "translate-x-0" : "-translate-x-full"}  left-0 lg:flex lg:static w-75 h-screen lg:translate-x-0 bg-base-200 fixed z-100 transition duration-400`}
+      className={`${open ? "translate-x-0" : "-translate-x-full"}  left-0 lg:flex lg:static w-75 min-h-screen lg:translate-x-0 bg-base-200 fixed z-100 transition duration-400`}
     >
       <div className="flex flex-col gap-4 items-start pt-8 px-8">
         <div className="flex gap-2 items-center font-semibold">
