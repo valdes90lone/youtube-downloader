@@ -4,7 +4,7 @@
 Intégrer une étape de destination au workflow de youtube-downloader. Le code est volontairement imparfait : diagnostique, corrige, puis vérifie le comportement.
 
 ## Règles
-- Travaille uniquement sur cette branche.
+- Travaille uniquement sur la branche du challenge.
 - Commence par lancer le build et lire les erreurs.
 - Tu peux refactoriser si tu peux expliquer pourquoi.
 - Les dossiers sont des données fictives : aucune écriture réelle sur le disque n'est effectuée.
@@ -55,7 +55,3 @@ Intégrer une étape de destination au workflow de youtube-downloader. Le code e
 
 ## Note
 Les chemins et l'espace disque sont fictifs. Le challenge porte sur React, TypeScript, l'architecture et l'interface, pas sur l'accès réel au système de fichiers.
-<<<<<<< HEAD
-=======
-
->>>>>>> fix/responsive-layout-and-header
