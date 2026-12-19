@@ -1,3 +1,4 @@
+import type { MediaFormat } from "../types/download";
 export type FolderOption = {
   id: string;
   name: string;
