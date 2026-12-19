@@ -7,6 +7,7 @@ import { NAV_ITEMS } from "../data/downloadMock";
 function Sidebar({ open, onToggleSidebar }: Props) {
   return (
     <aside
+<<<<<<< Updated upstream
       id="app-sidebar"
       aria-label="Navigation principale"
       className={[
@@ -15,6 +16,9 @@ function Sidebar({ open, onToggleSidebar }: Props) {
         "lg:sticky lg:top-16 lg:z-40 lg:flex lg:h-[calc(100vh-4rem)] lg:translate-x-0",
         open ? "translate-x-0" : "-translate-x-full",
       ].join(" ")}
+=======
+      className={`${open ? "translate-x-0" : "-translate-x-full"}  left-0 lg:flex lg:static w-75 min-h-screen lg:translate-x-0 bg-base-200 fixed z-100 transition duration-400`}
+>>>>>>> Stashed changes
     >
       <div className="relative flex h-full flex-col items-start gap-4 overflow-y-auto px-6 pb-6 pt-8 sm:px-8">
         <div className="flex items-center gap-2 font-semibold">

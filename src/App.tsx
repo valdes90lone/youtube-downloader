@@ -15,32 +15,16 @@ function App() {
   };
 
   return (
-    <div className="min-h-screen w-full">
-      <Header
-        open={isSidebarOpen}
-        onToggleSidebar={handleToggleSidebar}
-      />
+    <>
+      <Header open={isSidebarOpen} onToggleSidebar={handleOpen} />
 
-      <div className="flex min-h-screen w-full pt-16">
-        {isSidebarOpen && (
-          <button
-            type="button"
-            aria-label="Fermer le menu"
-            className="fixed inset-x-0 bottom-0 top-16 z-30 bg-black/50 lg:hidden"
-            onClick={handleCloseSidebar}
-          />
-        )}
+      <Sidebar open={isSidebarOpen} onToggleSidebar={handleOpen} />
 
-        <Sidebar
-          open={isSidebarOpen}
-          onToggleSidebar={handleToggleSidebar}
-        />
-
-        <div className="min-w-0 w-full flex-1">
-          <Downloader />
-        </div>
-      </div>
-    </div>
+      
+        {/* Contenu principal de l'application */}
+        <Downloader/>
+      
+    </>
   );
 }
 
