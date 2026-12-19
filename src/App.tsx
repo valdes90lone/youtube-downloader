@@ -10,15 +10,13 @@ function App() {
     setIsSidebarOpen((previous) => !previous);
   };
 
-  const handleCloseSidebar = () => {
-    setIsSidebarOpen(false);
-  };
+ 
 
   return (
     <>
       <Header open={isSidebarOpen} onToggleSidebar={handleToggleSidebar} />
 
-      <Sidebar open={isSidebarOpen} onToggleSidebar={handleCloseSidebar} />
+      <Sidebar open={isSidebarOpen} onToggleSidebar={handleToggleSidebar} />
 
       
         {/* Contenu principal de l'application */}

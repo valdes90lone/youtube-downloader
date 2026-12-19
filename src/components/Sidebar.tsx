@@ -7,10 +7,10 @@ import { NAV_ITEMS } from "../data/downloadMock";
 function Sidebar({ open, onToggleSidebar }: Props) {
   return (
     <aside
-      className={`${open ? "translate-x-0" : "-translate-x-full"}  left-0 lg:flex lg:static w-75 min-h-screen lg:translate-x-0 bg-base-200 fixed z-100 transition duration-400`}
+      className={`${open ? "translate-x-0" : "-translate-x-full"}  left-0 lg:flex  w-65 min-h-screen lg:translate-x-0 bg-base-200 fixed z-100 transition duration-400 lg:top-13.5`}
     >
       <div className="relative flex h-full flex-col items-start gap-4 overflow-y-auto px-6 pb-6 pt-8 sm:px-8">
-        <div className="flex items-center gap-2 font-semibold">
+        <div className="flex items-center gap-2 font-semibold lg:hidden">
           <FontAwesomeIcon
             icon={faDownload}
             className="rounded-xl bg-primary p-2 text-xl text-black"
@@ -39,7 +39,7 @@ function Sidebar({ open, onToggleSidebar }: Props) {
 
         <button
           type="button"
-          className="btn btn-square btn-ghost absolute right-3 top-3 lg:hidden"
+          className="btn btn-square btn-ghost absolute right-1 top-7.5 lg:hidden"
           onClick={onToggleSidebar}
           aria-label="Fermer le menu"
         >

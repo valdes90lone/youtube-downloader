@@ -4,7 +4,7 @@ import type { Props } from "../types/download";
 
 function Header({ open, onToggleSidebar }: Props) {
   return (
-    <header className="fixed inset-x-0 top-0 z-50 flex h-16 w-full items-center justify-between border-b border-base-300 bg-base-100 px-3 sm:px-6">
+    <header className="fixed inset-x-0 top-0 lg:z-150 flex h-16 w-full items-center justify-between border-b border-base-300 bg-base-100 px-3 sm:px-6">
       <div className="flex min-w-0 flex-1 items-center gap-3">
         <button
           type="button"
@@ -19,7 +19,7 @@ function Header({ open, onToggleSidebar }: Props) {
 
         <a
           href="/"
-          className="min-w-0 truncate text-sm font-bold tracking-wide sm:text-base lg:text-xl"
+          className="min-w-0 truncate text-sm font-bold tracking-wide sm:text-base"
         >
           VIDEO DOWNLOADER
         </a>
