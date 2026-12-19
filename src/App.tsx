@@ -16,9 +16,9 @@ function App() {
 
   return (
     <>
-      <Header open={isSidebarOpen} onToggleSidebar={handleOpen} />
+      <Header open={isSidebarOpen} onToggleSidebar={handleToggleSidebar} />
 
-      <Sidebar open={isSidebarOpen} onToggleSidebar={handleOpen} />
+      <Sidebar open={isSidebarOpen} onToggleSidebar={handleCloseSidebar} />
 
       
         {/* Contenu principal de l'application */}
