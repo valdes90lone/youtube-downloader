@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { SubmitEventHandler } from "react";
+import type { FormEventHandler } from "react";
 
 import Stepper from "../components/Stepper";
 import DownloadForm from "../components/DownloadForm";
@@ -28,7 +28,7 @@ function Downloader() {
     setError(null);
   };
 
-  const handleAnalyze: SubmitEventHandler = async (event) => {
+  const handleAnalyze: FormEventHandler<HTMLFormElement> = async (event) => {
     event.preventDefault();
     if (!url.trim()) return;
 
@@ -58,7 +58,7 @@ function Downloader() {
   };
 
   return (
-    <main className="flex flex-col items-center mx-auto gap-8 pt-16">
+    <main className="mx-auto flex w-full min-w-0 max-w-6xl flex-col items-center gap-8 px-4 py-8 sm:px-6 lg:px-8">
       <Stepper currentStep={activeStep} />
 
       {activeStep === "url" && (

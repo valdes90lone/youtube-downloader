@@ -10,19 +10,18 @@ function App() {
     setIsSidebarOpen((previous) => !previous);
   };
 
- 
-
   return (
-    <>
+    <div className="min-h-screen">
       <Header open={isSidebarOpen} onToggleSidebar={handleToggleSidebar} />
 
-      <Sidebar open={isSidebarOpen} onToggleSidebar={handleToggleSidebar} />
+      <div className="flex min-h-screen pt-16">
+        <Sidebar open={isSidebarOpen} onToggleSidebar={handleToggleSidebar} />
 
-      
-        {/* Contenu principal de l'application */}
-        <Downloader/>
-      
-    </>
+        <div className="min-w-0 flex-1">
+          <Downloader />
+        </div>
+      </div>
+    </div>
   );
 }
 
