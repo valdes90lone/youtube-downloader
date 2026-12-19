@@ -14,7 +14,7 @@ function Stepper({ currentStep }: StepperProps) {
   );
 
   return (
-    <div className="mx:auto mt-6 flex lg:w-170 w-full items-center justify-center px-4">
+    <div className="mx-auto mt-6 flex w-full max-w-3xl items-center justify-center px-2 sm:px-4">
       {WORKFLOW_STEPS.map((step, index) => {
         const isCompleted = index < currentIndex;
         const isActive = index === currentIndex;
@@ -23,17 +23,15 @@ function Stepper({ currentStep }: StepperProps) {
         return (
           <div
             key={step.id}
-            className="flex flex-1 items-center last:flex-none"
+            className="flex min-w-0 flex-1 items-center last:flex-none"
           >
-            <div className="flex flex-col items-center gap-2">
+            <div className="flex min-w-0 flex-col items-center gap-2">
               <span
                 className={[
-                  "flex h-9 w-9 items-center justify-center rounded-full border-2 transition-colors duration-300",
-                  isCompleted &&
-                    "border-primary bg-primary text-primary-content",
+                  "flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 transition-colors duration-300",
+                  isCompleted && "border-primary bg-primary text-primary-content",
                   isActive && "border-primary bg-primary/10 text-primary",
-                  isUpcoming &&
-                    "border-base-300 bg-base-200 text-base-content/50",
+                  isUpcoming && "border-base-300 bg-base-200 text-base-content/50",
                 ]
                   .filter(Boolean)
                   .join(" ")}
@@ -44,7 +42,7 @@ function Stepper({ currentStep }: StepperProps) {
 
               <span
                 className={[
-                  "text-xs text-center sm:text-sm",
+                  "text-center text-xs sm:text-sm",
                   isActive && "font-semibold text-primary",
                   isUpcoming && "text-base-content/50",
                 ]
@@ -58,7 +56,7 @@ function Stepper({ currentStep }: StepperProps) {
             {index < WORKFLOW_STEPS.length - 1 && (
               <div
                 className={[
-                  "mx-2 mb-6 h-0.5 flex-1 transition-colors duration-300",
+                  "mx-1 mb-6 h-0.5 min-w-2 flex-1 transition-colors duration-300 sm:mx-2",
                   isCompleted ? "bg-primary" : "bg-base-300",
                 ].join(" ")}
               />
