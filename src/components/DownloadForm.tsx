@@ -1,17 +1,14 @@
-
-import type { SubmitEventHandler } from "react";
-
+import type { FormEventHandler } from "react";
 import {
   faArrowRight,
   faSpinner,
 } from "@fortawesome/free-solid-svg-icons";
-
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 type DownloadFormProps = {
   url: string;
   onUrlChange: (value: string) => void;
-  onSubmit: SubmitEventHandler<HTMLFormElement>;
+  onSubmit: FormEventHandler<HTMLFormElement>;
   isAnalyzing: boolean;
   error: string | null;
 };
@@ -24,26 +21,17 @@ function DownloadForm({
   error,
 }: DownloadFormProps) {
   return (
-    <div className="flex flex-col gap-3 rounded-2xl border border-base-300 bg-base-200 p-5 shadow-2xl lg:mx-10">
-
+    <section className="flex w-full max-w-3xl flex-col gap-3 rounded-2xl border border-base-300 bg-base-200 p-5 shadow-2xl">
       <div className="flex flex-col gap-1">
-        <label
-          htmlFor="video-url"
-          className="font-semibold"
-        >
+        <label htmlFor="video-url" className="font-semibold">
           Coller le lien de la vidéo
         </label>
-
         <p className="text-sm text-base-content/70">
-          Collez l'URL d'une vidéo pour en récupérer les
-          informations et les formats disponibles.
+          Collez l'URL d'une vidéo pour en récupérer les informations et les formats disponibles.
         </p>
       </div>
 
-      <form
-        className="flex flex-col gap-2 lg:flex-row"
-        onSubmit={onSubmit}
-      >
+      <form className="flex flex-col gap-2 sm:flex-row" onSubmit={onSubmit}>
         <input
           id="video-url"
           type="url"
@@ -51,7 +39,7 @@ function DownloadForm({
           value={url}
           onChange={(event) => onUrlChange(event.target.value)}
           disabled={isAnalyzing}
-          className="input w-full"
+          className="input w-full min-w-0"
           placeholder="https://exemple.com/regarder/ma-video"
           autoComplete="off"
           required
@@ -65,7 +53,6 @@ function DownloadForm({
           disabled={!url.trim() || isAnalyzing}
         >
           {isAnalyzing ? "Analyse en cours..." : "Analyser le lien"}
-
           <FontAwesomeIcon
             icon={isAnalyzing ? faSpinner : faArrowRight}
             spin={isAnalyzing}
@@ -74,16 +61,11 @@ function DownloadForm({
       </form>
 
       {error && (
-        <div
-          id="url-error"
-          role="alert"
-          className="alert alert-error alert-soft"
-        >
+        <div id="url-error" role="alert" className="alert alert-error alert-soft">
           {error}
         </div>
       )}
-
-    </div>
+    </section>
   );
 }
 
