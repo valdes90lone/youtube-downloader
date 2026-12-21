@@ -4,6 +4,7 @@ import type { FormEventHandler } from "react";
 import Stepper from "../components/Stepper";
 import DownloadForm from "../components/DownloadForm";
 import VideoPreview from "../components/VideoPreview";
+import FolderSelector from "../components/FolderSelector";
 import DownloadScreen from "../components/DownloadScreen";
 
 import type { MediaFormat, StepNumber } from "../types/download";
@@ -16,9 +17,8 @@ function Downloader() {
   const [url, setUrl] = useState("");
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [selectedFormat, setSelectedFormat] = useState<MediaFormat | null>(
-    null,
-  );
+  const [selectedFormat, setSelectedFormat] = useState<MediaFormat | null>(null);
+  const [selectedDirectoryName, setSelectedDirectoryName] = useState<string | null>(null);
 
   const handleUrlChange = (value: string) => {
     setUrl(value);
@@ -36,11 +36,7 @@ function Downloader() {
     const isYouTubeUrl = (() => {
       try {
         const hostname = new URL(url).hostname;
-        return (
-          hostname === "youtube.com" ||
-          hostname.endsWith(".youtube.com") ||
-          hostname === "youtu.be"
-        );
+        return hostname === "youtube.com" || hostname.endsWith(".youtube.com") || hostname === "youtu.be";
       } catch {
         return false;
       }
@@ -55,39 +51,51 @@ function Downloader() {
   };
 
   return (
-    <main className="relative mx-auto flex w-full min-w-0 max-w-6xl flex-col items-center gap-8 px-4 py-8 sm:px-6 lg:px-8">
+    <main className="mx-auto flex w-full min-w-0 max-w-7xl flex-col items-center gap-8 px-4 py-8 sm:px-6 lg:px-10">
       <Stepper currentStep={activeStep} />
 
-      {activeStep === 1 && (
-        <DownloadForm
-          url={url}
-          onUrlChange={handleUrlChange}
-          onSubmit={handleAnalyze}
-          isAnalyzing={isAnalyzing}
-          error={error}
-        />
-      )}
+      <div className="flex w-full min-w-0 justify-center">
+        {activeStep === 1 && (
+          <DownloadForm
+            url={url}
+            onUrlChange={handleUrlChange}
+            onSubmit={handleAnalyze}
+            isAnalyzing={isAnalyzing}
+            error={error}
+          />
+        )}
 
-      {activeStep === 2 && (
-        <VideoPreview
-          videoInfo={MOCK_VIDEO}
-          selectedFormat={selectedFormat}
-          onFormatChange={setSelectedFormat}
-          onContinue={() => {
-            if (!selectedFormat) return;
-            setActiveStep(3);
-          }}
-        />
-      )}
+        {activeStep === 2 && (
+          <VideoPreview
+            videoInfo={MOCK_VIDEO}
+            selectedFormat={selectedFormat}
+            onFormatChange={setSelectedFormat}
+            onContinue={() => {
+              if (!selectedFormat) return;
+              setActiveStep(3);
+            }}
+          />
+        )}
 
-      {activeStep === 3 && selectedFormat && (
-        <DownloadScreen
-          videoInfo={MOCK_VIDEO}
-          selectedFormat={selectedFormat}
-        />
-      )}
+        {activeStep === 3 && (
+          <FolderSelector
+            selectedDirectoryName={selectedDirectoryName}
+            onDirectoryChange={setSelectedDirectoryName}
+            onContinue={() => setActiveStep(4)}
+          />
+        )}
 
-      <div className="flex gap-4 self-start">
+        {activeStep === 4 && selectedFormat && (
+          <DownloadScreen
+            videoInfo={MOCK_VIDEO}
+            selectedFormat={selectedFormat}
+            destinationName={selectedDirectoryName ?? "Téléchargements (par défaut)"}
+            isCustomDestination={selectedDirectoryName !== null}
+          />
+        )}
+      </div>
+
+      <div className="flex w-full justify-center">
         <button
           type="button"
           className="btn btn-primary h-10 w-10 rounded-full"
