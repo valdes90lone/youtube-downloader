@@ -7,6 +7,7 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import { useState } from "react";
 import Row from "./Row";
+import VideoScreen from "./VideoScreen";
 
 type VideoPreviewProps = {
   videoInfo: VideoInfo | null;
@@ -40,29 +41,7 @@ function VideoPreview({
 
   return (
     <section className="mx-auto flex w-full min-w-0 max-w-4xl flex-col justify-center gap-4 rounded-2xl border border-base-300 bg-base-200 p-4 sm:p-5">
-      <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-center">
-        <img
-          src={videoInfo.thumbnailUrl}
-          alt={`Miniature de la vidéo : ${videoInfo.title}`}
-          className="aspect-video w-full max-w-sm rounded-2xl object-cover shadow-xl sm:w-56 sm:shrink-0"
-        />
-
-        <div className="flex min-w-0 flex-col items-start justify-center gap-3">
-          <h2 className="line-clamp-2 wrap-break-words font-semibold">
-            {videoInfo.title}
-          </h2>
-
-          <div className="flex flex-wrap gap-2">
-            <span className="badge badge-primary badge-soft">
-              {videoInfo.duration}
-            </span>
-            <span className="badge badge-accent">{videoInfo.author}</span>
-            <span className="badge badge-error badge-soft">
-              {videoInfo.platform}
-            </span>
-          </div>
-        </div>
-      </div>
+      <VideoScreen {...videoInfo} />
 
       <div className="flex min-w-0 flex-col gap-3">
         <div className="flex flex-wrap gap-2">

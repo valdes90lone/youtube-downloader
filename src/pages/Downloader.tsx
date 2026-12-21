@@ -11,10 +11,11 @@ import type { FolderSelection } from "../types/folder";
 import { MOCK_VIDEO } from "../data/downloadMock";
 import { MOCK_FOLDERS } from "../data/folderMock";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faArrowLeft, faArrowRight } from "@fortawesome/free-solid-svg-icons";
+import { faArrowLeft } from "@fortawesome/free-solid-svg-icons";
+import DownloadScreen from "../components/DownloadScreen";
 
 function Downloader() {
-  const [activeStep, setActiveStep] = useState<StepNumber>(1);
+  const [activeStep, setActiveStep] = useState<StepNumber>(4);
   const [url, setUrl] = useState("");
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -24,8 +25,7 @@ function Downloader() {
   const [selectedFolder, setSelectedFolder] = useState<FolderSelection | null>(
     null,
   );
-
-  console.log(url && selectedFolder && selectedFormat);
+  console.log(selectedFolder);
 
   const handleUrlChange = (value: string) => {
     setUrl(value);
@@ -67,7 +67,7 @@ function Downloader() {
       selectedFolder !== undefined,
   );
   return (
-    <main className="mx-auto flex w-full min-w-0 max-w-6xl flex-col items-center gap-8 px-4 py-8 sm:px-6 lg:px-8">
+    <main className="mx-auto flex w-full min-w-0 max-w-6xl flex-col items-center gap-8 px-4 py-8 sm:px-6 lg:px-8 relative">
       <Stepper currentStep={activeStep} />
 
       {activeStep === 1 && (
@@ -102,7 +102,15 @@ function Downloader() {
         />
       )}
 
-      <div className="flex gap-4">
+      {selectedFolder !== null && activeStep === 4 && (
+        <DownloadScreen
+          videoInfo={MOCK_VIDEO}
+          folderInfo={selectedFolder}
+          name="papa"
+        />
+      )}
+
+      <div className="flex gap-4 self-start absolute -bottom-40 right-3 lg:right-0 lg:top-2 lg:left-2">
         <button
           type="button"
           className="btn btn-primary h-10 w-10 rounded-full"

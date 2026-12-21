@@ -1,9 +1,9 @@
 import type { MediaFormat } from "../types/download";
-import type { FolderOption } from "../types/folder";
+import type { FolderSelection } from "../types/folder";
 
 type FolderSummaryProps = {
   format: MediaFormat | null;
-  folder: FolderOption | undefined;
+  folder: FolderSelection | undefined;
   fileName: string;
 };
 
@@ -23,7 +23,7 @@ function FolderSummary({ format, folder, fileName }: FolderSummaryProps) {
         {format && fileName ? `.${format.extension}` : ""}
       </p>
       <p className="break-all text-sm">
-        Destination : {folder?.path ?? "Aucun dossier sélectionné"}
+        Destination : {folder?.folderId ?? "Aucun dossier sélectionné"}
       </p>
       {format && (
         <p className="text-sm text-base-content/60">
