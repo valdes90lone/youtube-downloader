@@ -9,7 +9,7 @@ function Stepper({ currentStep }: StepperProps) {
   const currentIndex = WORKFLOW_STEPS.findIndex((step) => step.number === currentStep);
 
   return (
-    <nav aria-label="Étapes du téléchargement" className="mx-auto mt-2 flex w-full max-w-3xl items-start justify-center px-1 sm:px-4">
+    <nav aria-label="Étapes du téléchargement" className="mx-auto mt-2 flex w-full max-w-full items-start justify-center px-1 sm:px-4">
       {WORKFLOW_STEPS.map((step, index) => {
         const isCompleted = index < currentIndex;
         const isActive = index === currentIndex;
