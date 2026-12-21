@@ -1,7 +1,6 @@
 import { type WorkflowStep, type VideoInfo } from "../types/download";
 import {
   faDownload,
-  faFolder,
   faLink,
   faSliders,
   faClockRotateLeft,
@@ -24,17 +23,10 @@ export const WORKFLOW_STEPS: WorkflowStep[] = [
     icon: faSliders,
   },
   {
-    id: "folder",
-    number: 3,
-    label: "Dossier",
-    description: "Destination",
-    icon: faFolder,
-  },
-  {
     id: "download",
-    number: 4,
+    number: 3,
     label: "Téléchargement",
-    description: "Progression",
+    description: "Destination et progression",
     icon: faDownload,
   },
 ];
@@ -52,7 +44,6 @@ export const NAV_ITEMS = [
     icon: faClockRotateLeft,
     disabled: false,
   },
-  // Détail exact de l'interface de paramètres : information non fournie.
   { id: "settings", label: "Paramètres", icon: faGear, disabled: true },
 ];
 
