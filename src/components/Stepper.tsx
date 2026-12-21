@@ -29,27 +29,20 @@ function Stepper({ currentStep }: StepperProps) {
               <span
                 className={[
                   "flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 transition-colors duration-300",
-                  isCompleted &&
-                    "border-primary bg-primary text-primary-content",
+                  isCompleted && "border-primary bg-primary text-primary-content",
                   isActive && "border-primary bg-primary/10 text-primary",
-                  isUpcoming &&
-                    "border-base-300 bg-base-200 text-base-content/50",
-                ]
-                  .filter(Boolean)
-                  .join(" ")}
+                  isUpcoming && "border-base-300 bg-base-200 text-base-content/50",
+                ].filter(Boolean).join(" ")}
                 aria-current={isActive ? "step" : undefined}
               >
                 {isCompleted ? <FontAwesomeIcon icon={faCheck} /> : step.number}
               </span>
-
               <span
                 className={[
                   "text-center text-xs sm:text-sm",
                   isActive && "font-semibold text-primary",
                   isUpcoming && "text-base-content/50",
-                ]
-                  .filter(Boolean)
-                  .join(" ")}
+                ].filter(Boolean).join(" ")}
               >
                 {step.label}
               </span>
