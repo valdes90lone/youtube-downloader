@@ -19,7 +19,7 @@ export async function startDownload(payload:{url:string;formatId:string;kind:"vi
 export type PlaylistEntry={id:string;title:string;url:string;duration:number|null;thumbnailUrl?:string};
 export type PlaylistInfo={title:string;thumbnailUrl?:string;uploader:string;videoCount:number;truncated:boolean;entries:PlaylistEntry[]};
 export async function analyzePlaylist(url:string){return request<PlaylistInfo>("/api/playlist/analyze",{method:"POST",body:JSON.stringify({url})});}
-export async function startPlaylistDownload(payload:{url:string;quality:string;title:string}){return request<{downloadId:string;status:string}>("/api/playlist/download",{method:"POST",body:JSON.stringify(payload)});}
+export async function startPlaylistDownload(payload:{url:string;quality:string;title:string;videoCount:number}){return request<{downloadId:string;status:string}>("/api/playlist/download",{method:"POST",body:JSON.stringify(payload)});}
 export type DownloadEvent={status:string;progress:number;message?:string|null;fileUrl?:string;downloadedBytes?:number;totalBytes?:number;speed?:number;eta?:number;filename?:string;currentTitle?:string;currentVideo?:number;totalVideos?:number;completedVideos?:number;failedVideos?:number};
 export function subscribeToProgress(id:string,callback:(event:DownloadEvent)=>void,onError:(message:string)=>void){
  const source=new EventSource(`${API_BASE_URL}/api/download/${id}/events`);
