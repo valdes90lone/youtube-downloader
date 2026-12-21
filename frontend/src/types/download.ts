@@ -18,12 +18,14 @@ export type AppSettings = {
   preferredMediaType: "video" | "audio";
   defaultQuality: "360p" | "480p" | "720p" | "1080p";
   autoDownload: boolean;
+  skipFormatStep: boolean;
 };
 
 export const DEFAULT_SETTINGS: AppSettings = {
   preferredMediaType: "video",
   defaultQuality: "720p",
   autoDownload: true,
+  skipFormatStep: false,
 };
 
 export type DownloadEvent = {
