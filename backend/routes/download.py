@@ -34,9 +34,9 @@ def start():
 def playlist_analyze():
  d=request.get_json(silent=True) or {}
  return jsonify(analyze_playlist(validate_url(d.get("url")),current_app.config["ANALYZE_TIMEOUT"],current_app.config["PLAYLIST_MAX_ENTRIES"]))
-def _playlist_job(jid,url,quality,title,root):
+def _playlist_job(jid,url,quality,title,total_count,root):
  folder=root/jid;folder.mkdir(parents=True,exist_ok=False);media=folder/_stem(title);media.mkdir()
- state={"total":0,"current":0,"completed":0}
+ state={"total":total_count,"current":0,"completed":0}
  def playlist_hook(d):
   state["total"]=d.get("playlist_count") or d.get("playlist_index") or state["total"]
   manager.publish(jid,status="downloading",totalVideos=state["total"])
@@ -47,7 +47,7 @@ def _playlist_job(jid,url,quality,title,root):
   elif d.get("status")=="finished":
    state["completed"]+=1
    manager.publish(jid,status="processing",progress=state["completed"]*100/max(state["total"],1),completedVideos=state["completed"],totalVideos=state["total"],message="Vidéo terminée, passage à la suivante…")
- download(url,build_playlist_options(media,quality,hook,playlist_hook))
+ download(url,build_playlist_options(media,quality,hook,None))
  videos=[p for p in media.rglob("*") if p.is_file() and not p.name.endswith((".part",".ytdl"))]
  if not videos:raise RuntimeError("Aucune vidéo téléchargée. Vérifie les cookies et l'accès à la playlist.")
  archive=folder/(_stem(title)+".zip")
