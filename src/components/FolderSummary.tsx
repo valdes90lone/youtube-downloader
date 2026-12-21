@@ -1,9 +1,9 @@
 import type { MediaFormat } from "../types/download";
-import type { FolderSelection } from "../types/folder";
+import type { FolderOption } from "../types/folder";
 
 type FolderSummaryProps = {
   format: MediaFormat | null;
-  folder: FolderSelection | undefined;
+  folder: FolderOption | undefined;
   fileName: string;
 };
 
@@ -15,15 +15,15 @@ function FolderSummary({ format, folder, fileName }: FolderSummaryProps) {
       : `Audio · ${format.bitrate}`;
 
   return (
-    <aside className="rounded-xl border border-base-300 bg-base-100 p-4">
+    <aside className="min-w-0 rounded-xl border border-base-300 bg-base-100 p-4">
       <h3 className="mb-3 font-semibold">Récapitulatif</h3>
       <p className="text-sm">Format : {formatDescription}</p>
-      <p className="text-sm">
+      <p className="text-sm break-all">
         Fichier : {fileName || "Nom à définir"}
         {format && fileName ? `.${format.extension}` : ""}
       </p>
       <p className="break-all text-sm">
-        Destination : {folder?.folderId ?? "Aucun dossier sélectionné"}
+        Destination : {folder?.path ?? "Aucun dossier sélectionné"}
       </p>
       {format && (
         <p className="text-sm text-base-content/60">
