@@ -1,12 +1,9 @@
-import os
-import re
 import shutil
 import sys
 from pathlib import Path
 
 import yt_dlp
 
-from config import Config
 from services.ytdlp_service import _cookie_options
 from utils.errors import MediaError
 
@@ -15,14 +12,15 @@ def _find_program(name):
     found = shutil.which(name)
     if found:
         return found
+
     candidates = [
-        os.path.expandvars(r"%LOCALAPPDATA%\\Microsoft\\WinGet\\Links"),
-        r"C:\\Program Files\\FFmpeg\\bin",
-        r"C:\\ffmpeg\\bin",
-        r"C:\\Program Files\\nodejs",
+        Path.home() / "AppData/Local/Microsoft/WinGet/Links",
+        Path(r"C:/Program Files/FFmpeg/bin"),
+        Path(r"C:/ffmpeg/bin"),
+        Path(r"C:/Program Files/nodejs"),
     ]
     for folder in candidates:
-        candidate = Path(folder) / f"{name}.exe"
+        candidate = folder / f"{name}.exe"
         if candidate.is_file():
             return str(candidate)
     return None
@@ -38,12 +36,6 @@ def _dependencies():
     if not node:
         raise MediaError("Node.js est introuvable. Installe Node.js puis redémarre le backend.")
     return ffmpeg, node
-
-
-def _safe_folder_name(value):
-    name = re.sub(r'[<>:"/\\\\|?*\\x00-\\x1f]', "-", value or "Playlist")
-    name = re.sub(r"\\s+", " ", name).strip(" .-_")
-    return (name or "Playlist")[:120]
 
 
 def _base_options(timeout=60):
@@ -76,6 +68,7 @@ def analyze_playlist(url, timeout=60):
 
     if not info:
         raise MediaError("Aucune information de playlist n'a été trouvée.")
+
     entries = []
     for position, entry in enumerate(info.get("entries") or [], start=1):
         if not entry:
@@ -132,10 +125,10 @@ def download_playlist(url, destination_root, resolution, scope, progress_hook):
         "windowsfilenames": True,
         "concurrent_fragment_downloads": 4,
     }
+
     if scope == "first3":
         options["playlist_items"] = "1:3"
     elif scope == "last3":
-        # yt-dlp's negative playlist range selects the final entries.
         options["playlist_items"] = "-3:"
     elif scope != "all":
         raise MediaError("Sélection de playlist invalide.")
