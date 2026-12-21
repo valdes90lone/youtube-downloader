@@ -5,7 +5,7 @@ import DownloadForm from "../components/DownloadForm";
 import VideoPreview from "../components/VideoPreview";
 import FolderSelector from "../components/FolderSelector";
 import DownloadScreen from "../components/DownloadScreen";
-import type { AppSettings, DownloadTask, MediaFormat, StepNumber, VideoInfo } from "../types/download";
+import type { AppSettings, MediaFormat, StepNumber, VideoInfo } from "../types/download";
 import * as api from "../services/api";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faArrowLeft, faVideo, faList } from "@fortawesome/free-solid-svg-icons";
