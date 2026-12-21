@@ -1,5 +1,4 @@
 import type {
-  MediaFormat,
   PlaylistInfo,
   PlaylistResolution,
   PlaylistScope,
