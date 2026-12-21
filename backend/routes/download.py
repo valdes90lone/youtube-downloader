@@ -51,9 +51,9 @@ def events(job_id):
             while True:
                 try: event = channel.get(timeout=15)
                 except queue.Empty:
-                    yield ": keep-alive\\n\\n"
+                    yield ": keep-alive\n\n"
                     continue
-                yield f"data: {json.dumps(event)}\\n\\n"
+                yield f"data: {json.dumps(event)}\n\n"
                 if event.get("status") in {"done", "error"}: break
         finally:
             manager.unsubscribe(job_id, channel)
