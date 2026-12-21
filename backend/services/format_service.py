@@ -41,7 +41,7 @@ def build_formats(info):
     for item in sorted(raw, key=lambda f: (f.get("height") or 0, f.get("tbr") or 0), reverse=True):
         fmt_id = str(item.get("format_id", ""))
         vcodec, acodec = item.get("vcodec"), item.get("acodec")
-        size = _size_label(_estimate_size(item, duration))
+        estimated = _estimate_size(item, duration)\n        if item.get("vcodec") and item.get("vcodec") != "none" and (not acodec or acodec == "none") and best_audio:\n            estimated = (estimated or 0) + (_estimate_size(best_audio, duration) or 0)\n        size = _size_label(estimated)
 
         if vcodec and vcodec != "none" and item.get("height"):
             height = item["height"]
@@ -54,7 +54,7 @@ def build_formats(info):
                 "quality": f"{height}p",
                 "resolution": f'{item.get("width") or "?"} × {height}',
                 "extension": "mp4" if item.get("ext") in {"mp4", "m4v"} else "webm",
-                "fileSize": size or "Durée non fournie",
+                "fileSize": size or "Taille non estimée",
                 "hasAudio": bool(acodec and acodec != "none"),
             })
 
