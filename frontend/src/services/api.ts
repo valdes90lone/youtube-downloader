@@ -47,3 +47,24 @@ export function subscribeToProgress(id:string, callback:(event: DownloadEvent)=>
 export type DownloadEvent = {status:string;progress:number;message?:string|null;fileUrl?:string};
 export function getDownloadFileUrl(path:string) { return new URL(path, API_BASE_URL).toString(); }
 export async function checkHealth() { return request<{status:string}>("/api/health"); }
+
+
+import type { PlaylistInfo, PlaylistResolution, PlaylistScope } from "../types/download";
+
+export async function analyzePlaylist(url: string): Promise<PlaylistInfo> {
+  return request<PlaylistInfo>("/api/playlist/analyze", {
+    method: "POST",
+    body: JSON.stringify({ url }),
+  });
+}
+
+export async function startPlaylistDownload(payload: {
+  url: string;
+  scope: PlaylistScope;
+  resolution: PlaylistResolution;
+}) {
+  return request<{ downloadId: string; status: string }>("/api/playlist/download", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
