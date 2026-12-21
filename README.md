@@ -1,22 +1,37 @@
 # VIDEO DOWNLOADER
 
-Application React + TypeScript avec un backend Flask/yt-dlp.
+Application organisée en deux projets indépendants :
+
+```text
+youtube-downloader/
+├── backend/   # API Flask + yt-dlp
+├── frontend/  # React + TypeScript + Vite
+└── README.md
+```
 
 ## Frontend
 
+Prérequis : Node.js et npm.
+
 ```bash
+cd frontend
 npm install
-cp .env.example .env
+```
+
+Créer `frontend/.env` à partir de `frontend/.env.example`, puis lancer :
+
+```bash
 npm run dev
 ```
 
-Configurer `VITE_API_BASE_URL=http://127.0.0.1:5000` dans le fichier `.env` du frontend si nécessaire.
+La variable `VITE_API_BASE_URL` doit pointer vers l'API, par défaut `http://127.0.0.1:5000`.
 
 ## Backend
 
 Prérequis : Python 3.11+ et FFmpeg installé et accessible dans PATH.
 
 Windows (PowerShell) :
+
 ```powershell
 cd backend
 py -m venv .venv
@@ -27,6 +42,7 @@ python app.py
 ```
 
 Linux/macOS :
+
 ```bash
 cd backend
 python3 -m venv .venv
@@ -38,19 +54,19 @@ python app.py
 
 API locale : `http://127.0.0.1:5000`.
 
-## API
+## Endpoints
 
 - `GET /api/health` : santé du backend.
 - `GET /api/system/status` : présence des dépendances.
-- `POST /api/analyze` avec `{"url":"https://www.youtube.com/watch?v=..."}` : métadonnées et formats réels.
-- `POST /api/download` avec `{"url":"...","formatId":"...","fileName":"mon-fichier.mp4"}` : crée un job et retourne un identifiant (202).
+- `POST /api/analyze` : analyse d'une URL YouTube.
+- `POST /api/download` : démarrage d'un téléchargement.
 - `GET /api/download/{id}/events` : progression SSE.
-- `GET /api/download/{id}/file` : récupère le fichier final.
+- `GET /api/download/{id}/file` : récupération du fichier final.
 
 ## Fonctionnement et limites
 
-Le backend télécharge dans `backend/downloads`, puis le navigateur récupère le fichier final. Le navigateur peut proposer son propre dialogue d'enregistrement selon ses paramètres. Pour des raisons de sécurité du navigateur, une page web ne peut pas transmettre au serveur le chemin local choisi dans le sélecteur de dossier ; le nom du dossier sélectionné côté interface n'est donc pas utilisé comme chemin serveur. Cette étape devra être remplacée par un mécanisme local dédié si l'on veut écrire directement dans le dossier choisi.
+Le backend télécharge dans `backend/downloads`, puis le navigateur récupère le fichier final. Une page web ne peut pas transmettre au serveur le chemin local choisi dans le sélecteur de dossier du navigateur. La sélection de dossier actuelle ne constitue donc pas un chemin serveur.
 
-Les jobs sont conservés en mémoire du processus et les fichiers restent dans le dossier downloads. Un redémarrage efface l'état des jobs, pas nécessairement les fichiers. Pour plusieurs workers ou plusieurs utilisateurs, il faudra un stockage partagé, une file de tâches, une authentification, des quotas et un nettoyage automatique.
+Les tâches sont conservées en mémoire du processus. Un redémarrage efface leur état. Avant un déploiement public, prévoir notamment stockage partagé, file de tâches, authentification, quotas, annulation et nettoyage automatique.
 
 Utiliser uniquement des contenus que vous êtes autorisé à télécharger et respecter les conditions des plateformes et les droits des titulaires.
