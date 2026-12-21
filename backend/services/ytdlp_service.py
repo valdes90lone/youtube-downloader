@@ -24,14 +24,15 @@ def analyze_url(url, timeout=30):
 def _split_formats(payload):
     return {"videoFormats": payload["video"], "audioFormats": payload["audio"]}
 
-def build_download_options(directory, filename, format_id, progress_hook):
+def build_download_options(directory, filename, format_id, kind, extension, progress_hook):
     output = str(directory / f"{filename}.%(ext)s")
     return {
         "quiet": True, "no_warnings": True, "noplaylist": True,
-        "format": f"{format_id}+bestaudio/best/{format_id}",
+        "format": f"{format_id}+bestaudio/best" if kind == "video" else format_id,
         "outtmpl": output, "merge_output_format": "mp4",
         "progress_hooks": [progress_hook], "continuedl": True,
         "overwrites": False,
+        **({"postprocessors": [{"key": "FFmpegExtractAudio", "preferredcodec": extension, "preferredquality": "0"}]} if kind == "audio" else {}),
     }
 
 def download(url, options):
