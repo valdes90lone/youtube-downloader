@@ -3,7 +3,11 @@ from pathlib import Path
 from dotenv import load_dotenv
 BASE_DIR=Path(__file__).resolve().parent
 load_dotenv(BASE_DIR/".env")
-def _path(value):\n if not value or not value.strip():return None\n p=Path(value).expanduser()\n return (p if p.is_absolute() else BASE_DIR/p).resolve()
+def _path(value):
+    if not value or not value.strip():
+        return None
+    path = Path(value).expanduser()
+    return (path if path.is_absolute() else BASE_DIR / path).resolve()
 class Config:
  HOST=os.getenv("HOST","127.0.0.1"); PORT=int(os.getenv("PORT","5000")); DEBUG=os.getenv("FLASK_DEBUG","true").lower()=="true"
  CORS_ORIGINS=[x.strip() for x in os.getenv("CORS_ORIGINS","http://localhost:5173,http://127.0.0.1:5173").split(",") if x.strip()]
