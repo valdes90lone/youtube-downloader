@@ -9,7 +9,7 @@ from utils.validators import validate_filename, validate_format_id, validate_url
 download_bp = Blueprint("download", __name__, url_prefix="/api")
 logger = logging.getLogger("video_downloader")
 
-def _execute(job_id, url, filename, format_id, directory):
+def _execute(job_id, url, filename, format_id, kind, extension, directory):
     def progress_hook(data):
         if data.get("status") == "downloading":
             total = data.get("total_bytes") or data.get("total_bytes_estimate")
@@ -18,7 +18,7 @@ def _execute(job_id, url, filename, format_id, directory):
             manager.publish(job_id, "downloading", progress=percent)
         elif data.get("status") == "finished":
             manager.publish(job_id, "processing", progress=99, message="Finalisation du fichier…")
-    options = build_download_options(directory, filename, format_id, progress_hook)
+    options = build_download_options(directory, filename, format_id, kind, extension, progress_hook)
     download(url, options)
     matches = [p for p in directory.glob(f"{filename}.*") if p.is_file() and p.suffix.lower() not in {".part", ".ytdl"}]
     if not matches:
@@ -31,10 +31,15 @@ def start():
     data = request.get_json(silent=True) or {}
     url = validate_url(data.get("url"))
     format_id = validate_format_id(data.get("formatId"))
+    kind = data.get("kind")
+    extension = data.get("extension")
+    if kind not in {"video", "audio"} or extension not in {"mp4", "webm", "mp3", "m4a", "wav"}:
+        from utils.errors import ValidationError
+        raise ValidationError("Type ou extension de format invalide.")
     filename = Path(validate_filename(data.get("fileName"))).stem
     directory = current_app.config["DOWNLOAD_DIR"]
     job = manager.create()
-    manager.start(job.id, _execute, job.id, url, filename, format_id, directory)
+    manager.start(job.id, _execute, job.id, url, filename, format_id, kind, extension, directory)
     return jsonify({"downloadId": job.id, "status": "queued"}), 202
 
 @download_bp.get("/download/<job_id>/events")
