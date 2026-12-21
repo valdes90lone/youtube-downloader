@@ -35,7 +35,7 @@ export async function analyzeUrl(url: string): Promise<VideoInfo> {
   const result = await request<AnalyzeResponse>("/api/analyze", {method:"POST", body:JSON.stringify({url})});
   return {...result, duration:formatDuration(result.duration)};
 }
-export async function startDownload(payload: {url:string;formatId:string;fileName:string}) {
+export async function startDownload(payload: {url:string;formatId:string;kind:"video"|"audio";extension:string;fileName:string}) {
   return request<{downloadId:string;status:string}>("/api/download", {method:"POST",body:JSON.stringify(payload)});
 }
 export function subscribeToProgress(id:string, callback:(event: DownloadEvent)=>void, onError:(message:string)=>void) {
