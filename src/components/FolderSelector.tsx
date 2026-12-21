@@ -1,156 +1,111 @@
 import { useState } from "react";
+import {
+  faFolder,
+  faFolderOpen,
+  faCircleInfo,
+  faArrowRight,
+} from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faFolderOpen, faArrowRight } from "@fortawesome/free-solid-svg-icons";
 
-import type { FolderSelectorProps } from "../types/folder";
-import FolderCard from "./FolderCard";
-import FolderSummary from "./FolderSummary";
+type DirectoryHandleLike = { name: string };
+type PickerWindow = Window & {
+  showDirectoryPicker?: () => Promise<DirectoryHandleLike>;
+};
 
-const INVALID_FILE_NAME_CHARACTERS = /[<>:"/\\|?*\u0000-\u001F]/;
+type FolderSelectorProps = {
+  selectedDirectoryName: string | null;
+  onDirectoryChange: (directoryName: string | null) => void;
+  onContinue: () => void;
+};
 
 function FolderSelector({
-  format,
-  selectedFolder,
-  folders,
-  onFolderChange,
+  selectedDirectoryName,
+  onDirectoryChange,
   onContinue,
 }: FolderSelectorProps) {
-  const [fileName, setFileName] = useState(
-    selectedFolder?.customName ?? "ma-video",
-  );
-  const [showAll, setShowAll] = useState(false);
   const [error, setError] = useState("");
 
-  const currentFolder = folders.find(
-    (folder) => folder.id === selectedFolder?.folderId,
-  );
-  const visibleFolders = showAll ? folders : folders.slice(0, 2);
-  const trimmedFileName = fileName.trim();
-  const isFileNameValid =
-    trimmedFileName.length > 0 &&
-    !INVALID_FILE_NAME_CHARACTERS.test(trimmedFileName);
-  const canContinue = Boolean(format && currentFolder && isFileNameValid);
+  async function handleChooseDirectory() {
+    const pickerWindow = window as PickerWindow;
 
-  function handleFolderSelect(folderId: string) {
-    onFolderChange({ folderId, customName: trimmedFileName || fileName });
-    setError("");
-  }
-
-  function handleFileNameChange(value: string) {
-    setFileName(value);
-    if (selectedFolder) {
-      onFolderChange({ ...selectedFolder, customName: value });
+    if (!pickerWindow.showDirectoryPicker) {
+      setError(
+        "La sélection de dossier n'est pas prise en charge par ce navigateur. Tu peux continuer avec le dossier de téléchargement par défaut.",
+      );
+      return;
     }
 
-    if (!value.trim()) {
-      setError("Le nom du fichier ne peut pas être vide.");
-    } else if (INVALID_FILE_NAME_CHARACTERS.test(value.trim())) {
-      setError("Le nom contient un caractère interdit.");
-    } else {
+    try {
+      const directory = await pickerWindow.showDirectoryPicker();
+      onDirectoryChange(directory.name);
       setError("");
+    } catch (reason) {
+      if (reason instanceof DOMException && reason.name === "AbortError") return;
+      setError("Impossible d'accéder à ce dossier. Essaie de nouveau.");
     }
-  }
-
-  function handleContinue() {
-    if (!format) {
-      setError("Sélectionne d'abord un format.");
-      return;
-    }
-    if (!currentFolder) {
-      setError("Choisis un dossier de destination.");
-      return;
-    }
-    if (!isFileNameValid) {
-      setError("Saisis un nom de fichier valide.");
-      return;
-    }
-
-    onFolderChange({
-      folderId: currentFolder.id,
-      customName: trimmedFileName,
-    });
-    onContinue();
   }
 
   return (
-    <section className="mx-auto flex w-full min-w-0 max-w-2xl flex-col gap-5 rounded-2xl border border-base-300 bg-base-200 p-4 sm:p-6">
+    <section className="mx-auto flex w-full max-w-3xl flex-col gap-6 rounded-2xl border border-base-300 bg-base-200 p-4 shadow-xl sm:p-6 lg:p-8">
       <header className="flex items-center gap-3">
-        <FontAwesomeIcon
-          icon={faFolderOpen}
-          className="shrink-0 text-3xl text-primary"
-        />
+        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary text-xl text-primary-content">
+          <FontAwesomeIcon icon={faFolderOpen} />
+        </span>
         <div className="min-w-0">
-          <h2 className="text-xl font-bold">Où enregistrer ta vidéo ?</h2>
+          <h2 className="text-xl font-bold sm:text-2xl">Choisir la destination</h2>
           <p className="text-sm text-base-content/60">
-            Choisis une destination et personnalise le nom du fichier.
+            Sélectionne où enregistrer ton fichier ou conserve le dossier habituel.
           </p>
         </div>
       </header>
 
-      <div className="flex flex-col gap-3">
-        <div className="flex items-center justify-between gap-3">
-          <h3 className="font-semibold">Dossiers disponibles</h3>
-          {folders.length > 2 && (
+      <div className="rounded-xl border border-base-300 bg-base-100 p-4 sm:p-5">
+        <div className="flex flex-col items-center gap-3 text-center">
+          <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 text-2xl text-primary">
+            <FontAwesomeIcon icon={faFolder} />
+          </span>
+          <div className="min-w-0">
+            <p className="font-semibold">
+              {selectedDirectoryName ?? "Téléchargements (par défaut)"}
+            </p>
+            <span className={selectedDirectoryName ? "badge badge-success badge-sm mt-2" : "badge badge-ghost badge-sm mt-2"}>
+              {selectedDirectoryName ? "Dossier personnalisé" : "Destination du navigateur"}
+            </span>
+          </div>
+        </div>
+
+        <div className="mt-5 flex flex-col justify-center gap-2 sm:flex-row">
+          <button type="button" className="btn btn-outline" onClick={handleChooseDirectory}>
+            <FontAwesomeIcon icon={faFolderOpen} />
+            Choisir un dossier
+          </button>
+          {selectedDirectoryName && (
             <button
               type="button"
-              className="btn btn-ghost btn-sm shrink-0"
-              onClick={() => setShowAll((previous) => !previous)}
+              className="btn btn-ghost"
+              onClick={() => {
+                onDirectoryChange(null);
+                setError("");
+              }}
             >
-              {showAll ? "Voir moins" : "Voir tout"}
+              Utiliser par défaut
             </button>
           )}
         </div>
-
-        {visibleFolders.length > 0 ? (
-          visibleFolders.map((folder) => (
-            <FolderCard
-              key={folder.id}
-              folder={folder}
-              active={selectedFolder?.folderId === folder.id}
-              onSelect={handleFolderSelect}
-            />
-          ))
-        ) : (
-          <p className="rounded-xl border border-dashed border-base-300 p-4 text-sm text-base-content/60">
-            Aucun dossier de destination n'est disponible.
+        {error && (
+          <p role="status" className="mt-4 flex items-start gap-2 text-sm text-warning">
+            <FontAwesomeIcon icon={faCircleInfo} className="mt-0.5 shrink-0" />
+            {error}
           </p>
         )}
       </div>
 
-      <label className="flex flex-col gap-2">
-        <span className="font-semibold">Nom du fichier</span>
-        <input
-          className="input w-full"
-          value={fileName}
-          onChange={(event) => handleFileNameChange(event.target.value)}
-          placeholder="Nom du fichier"
-          aria-invalid={Boolean(error && !isFileNameValid)}
-        />
-        <span className="text-xs text-base-content/50">
-          L'extension sera ajoutée automatiquement.
-        </span>
-      </label>
-
-      <FolderSummary
-        format={format}
-        folder={currentFolder}
-        fileName={trimmedFileName}
-      />
-
-      {error && (
-        <p role="alert" className="alert alert-error">
-          {error}
-        </p>
-      )}
-
-      <button
-        type="button"
-        className="btn btn-primary self-end"
-        onClick={handleContinue}
-        disabled={!canContinue}
-      >
-        Continuer <FontAwesomeIcon icon={faArrowRight} />
-      </button>
+      <div className="flex justify-center">
+        <button type="button" className="btn btn-primary w-full sm:w-auto" onClick={onContinue}>
+          Continuer
+          <FontAwesomeIcon icon={faArrowRight} />
+        </button>
+      </div>
     </section>
   );
 }

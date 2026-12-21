@@ -10,7 +10,7 @@ export type StepNumber = 1 | 2 | 3 | 4;
 
 export type WorkflowStep = {
   id: StepId;
-  number: number;
+  number: StepNumber;
   label: string;
   description: string;
   icon: IconDefinition;
@@ -33,8 +33,6 @@ export type AudioFormat = {
   extension: "mp3" | "m4a" | "wav";
   fileSize: string;
 };
-
-
 
 export type VideoInfo = {
   title: string;
