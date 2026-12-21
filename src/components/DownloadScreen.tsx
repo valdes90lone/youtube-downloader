@@ -53,7 +53,7 @@ function DownloadScreen({
 }: DownloadScreenProps) {
   const [status, setStatus] = useState<DownloadStatus>("idle");
   const [percentage, setPercentage] = useState(0);
-  const [isSummaryVisible, setIsSummaryVisible] = useState(true);
+  const [isSummaryVisible, setIsSummaryVisible] = useState(false);
 
   const totalSize = useMemo(() => getSizeInMb(selectedFormat.fileSize), [selectedFormat.fileSize]);
   const downloadedSize = (totalSize * percentage) / 100;
