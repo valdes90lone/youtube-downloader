@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faList, faMagnifyingGlass, faDownload, faCircleCheck, faVideo, faClock, faFileZipper } from "@fortawesome/free-solid-svg-icons";
+import { faList, faMagnifyingGlass, faDownload, faCircleCheck, faVideo, faClock } from "@fortawesome/free-solid-svg-icons";
 import * as api from "../services/api";
 import type { AppSettings } from "../types/download";
 import type { PlaylistInfo } from "../services/api";
