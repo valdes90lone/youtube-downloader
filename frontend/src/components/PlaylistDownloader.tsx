@@ -3,7 +3,7 @@ import type { FormEvent } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faArrowRight,
-  faCheckCircle,
+  faCircleCheck,
   faDownload,
   faList,
   faRotateRight,
@@ -245,7 +245,7 @@ export default function PlaylistDownloader() {
               <strong className="text-base-content">{selectedCount} vidéo{selectedCount > 1 ? "s" : ""}</strong> seront téléchargées.
             </p>
             <button type="button" onClick={handleStart} disabled={isActive || isStarting || status === "completed"} className="btn btn-primary">
-              <FontAwesomeIcon icon={status === "completed" ? faCheckCircle : status === "error" ? faRotateRight : faDownload} />
+              <FontAwesomeIcon icon={status === "completed" ? faCircleCheck : status === "error" ? faRotateRight : faDownload} />
               {status === "completed" ? "Playlist téléchargée" : status === "error" ? "Réessayer" : isActive || isStarting ? "Téléchargement en cours…" : "Télécharger la sélection"}
             </button>
           </div>
