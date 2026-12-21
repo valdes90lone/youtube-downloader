@@ -17,7 +17,7 @@ type Props = {
 };
 
 function createDefaultFileName(title: string, extension: string) {
-  const safe = title.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z0-9-_]+/g, "-").replace(/^-|-$/g, "");
+  const safe = title.replace(/[<>:"/\\|?*\x00-\x1F]/g, "").trim().replace(/[. ]+$/, "");
   return `${safe || "video"}.${extension}`;
 }
 
@@ -43,8 +43,14 @@ export default function Downloader({ settings, onDownloadStarted }: Props) {
       const preferred = settings.preferredMediaType === "audio"
         ? info.audioFormats[0]
         : info.videoFormats.find((format) => format.quality === settings.defaultQuality) ?? info.videoFormats[0];
-      setSelectedFormat(preferred ?? info.videoFormats[0] ?? info.audioFormats[0] ?? null);
-      setActiveStep(2);
+      const nextFormat = preferred ?? info.videoFormats[0] ?? info.audioFormats[0] ?? null;
+      setSelectedFormat(nextFormat);
+      if (settings.skipFormatStep && nextFormat) {
+        setCustomFileName(createDefaultFileName(info.title, nextFormat.extension));
+        setActiveStep(3);
+      } else {
+        setActiveStep(2);
+      }
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Impossible d'analyser cette URL.");
     } finally {
