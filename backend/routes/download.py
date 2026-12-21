@@ -31,7 +31,7 @@ def start():
     data = request.get_json(silent=True) or {}
     url = validate_url(data.get("url"))
     format_id = validate_format_id(data.get("formatId"))
-    filename = validate_filename(data.get("fileName"))
+    filename = Path(validate_filename(data.get("fileName"))).stem
     directory = current_app.config["DOWNLOAD_DIR"]
     job = manager.create()
     manager.start(job.id, _execute, job.id, url, filename, format_id, directory)
