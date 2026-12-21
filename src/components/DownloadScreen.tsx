@@ -3,31 +3,35 @@ import type { DownloadSummaryProps } from "./DownloadSummary";
 import { faDownload } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
-interface DownloadScreenProps extends DownloadSummaryProps {
-  name: string;
-}
-
-function DownloadScreen(props: DownloadScreenProps) {
+function DownloadScreen({
+  videoInfo,
+  selectedFormat,
+  folderInfo,
+  folders,
+}: DownloadSummaryProps) {
   return (
-    <section>
-      <div className="flex items-center gap-2">
-        <i className="flex bg-primary h-12 w-12 text-2xl rounded-[50%] justify-center items-center">
+    <section className="w-full min-w-0">
+      <div className="flex items-center gap-3">
+        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary text-2xl text-primary-content">
           <FontAwesomeIcon icon={faDownload} />
-        </i>
+        </span>
 
-        <div className="flex flex-col">
+        <div className="flex min-w-0 flex-col">
           <span>
             Votre téléchargement est
             <span className="text-primary"> en cours</span>
           </span>
-          <span className="text-sm">
-            Veilllez patientez pendant le téléchargement de votre fichier...
+          <span className="text-sm text-base-content/60">
+            Veuillez patienter pendant le téléchargement de votre fichier...
           </span>
         </div>
       </div>
+
       <DownloadSummary
-        videoInfo={props.videoInfo}
-        folderInfo={props.folderInfo}
+        videoInfo={videoInfo}
+        selectedFormat={selectedFormat}
+        folderInfo={folderInfo}
+        folders={folders}
       />
     </section>
   );
