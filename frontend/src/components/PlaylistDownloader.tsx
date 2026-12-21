@@ -80,7 +80,7 @@ export default function PlaylistDownloader() {
     setProgressMessage("Préparation du téléchargement…");
     setError(null);
     try {
-      const result = await api.startPlaylistDownload({ url: url.trim(), scope, resolution });
+      const result = await api.startPlaylistDownload({ url: url.trim(), scope, resolution, totalVideos: playlist.videoCount });
       unsubscribeRef.current = api.subscribeToProgress(
         result.downloadId,
         (event: DownloadEvent) => {
@@ -219,8 +219,12 @@ export default function PlaylistDownloader() {
               <span className="text-xs text-base-content/60">{playlist.videoCount} éléments</span>
             </div>
             <ol className="max-h-80 divide-y divide-base-300 overflow-y-auto">
-              {playlist.videos.map((video) => (
-                <li key={video.id} className="flex min-w-0 items-center gap-3 px-3 py-3 sm:px-4">
+              {playlist.videos.map((video, position) => {
+                const isIncluded = scope === "all"
+                  || (scope === "first3" && position < 3)
+                  || (scope === "last3" && position >= Math.max(0, playlist.videos.length - 3));
+                return (
+                <li key={video.id} className={`flex min-w-0 items-center gap-3 px-3 py-3 sm:px-4 ${isIncluded ? "" : "opacity-40"}`}>
                   <span className="w-7 shrink-0 text-right text-xs tabular-nums text-base-content/50">{video.index}.</span>
                   {video.thumbnailUrl ? (
                     <img src={video.thumbnailUrl} alt="" loading="lazy" className="h-12 w-20 shrink-0 rounded-md object-cover" />
@@ -229,8 +233,10 @@ export default function PlaylistDownloader() {
                   )}
                   <span className="min-w-0 flex-1 text-sm font-medium">{video.title}</span>
                   <span className="shrink-0 text-xs text-base-content/50">{formatDuration(video.duration)}</span>
+                  <span className={`badge badge-sm ${isIncluded ? "badge-success badge-outline" : "badge-ghost"}`}>{isIncluded ? "Incluse" : "Ignorée"}</span>
                 </li>
-              ))}
+                );
+              })}
             </ol>
           </div>
 
