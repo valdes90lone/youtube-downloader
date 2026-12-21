@@ -3,5 +3,7 @@ __pycache__/
 .venv/
 venv/
 .env
+cookies.txt
+*.cookies
 downloads/*
 !downloads/.gitkeep
