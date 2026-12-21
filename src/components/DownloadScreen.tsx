@@ -27,7 +27,7 @@ type DownloadScreenProps = {
 };
 
 function getSizeInMb(fileSize: string): number {
-  const match = fileSize.match(/[\\d.,]+/);
+  const match = fileSize.match(/[\d.,]+/);
   if (!match) return 0;
   const value = Number(match[0].replace(",", "."));
   if (!Number.isFinite(value)) return 0;
