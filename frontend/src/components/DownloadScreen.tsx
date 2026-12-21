@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import DownloadSummary from "./DownloadSummary";
 import type { MediaFormat, VideoInfo } from "../types/download";
-import { faDownload, faCircleInfo, faCircleCheck, faRotateRight, faGaugeHigh, faClock, faHardDrive, faEye, faEyeSlash } from "@fortawesome/free-solid-svg-icons";
+import { faDownload, faCircleInfo, faGaugeHigh, faEye, faEyeSlash } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import * as api from "../services/api";
 
