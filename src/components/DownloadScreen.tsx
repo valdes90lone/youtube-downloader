@@ -117,6 +117,7 @@ function DownloadScreen({
             selectedFormat={selectedFormat}
             destinationName={destinationName}
             isCustomDestination={isCustomDestination}
+            fileName={fileName}
           />
         </div>
       )}
