@@ -23,10 +23,11 @@ type DownloadScreenProps = {
   selectedFormat: MediaFormat;
   destinationName: string;
   isCustomDestination: boolean;
+  fileName: string;
 };
 
 function getSizeInMb(fileSize: string): number {
-  const match = fileSize.match(/[\\d.,]+/);
+  const match = fileSize.match(/[\d.,]+/);
   if (!match) return 0;
   const value = Number(match[0].replace(",", "."));
   if (!Number.isFinite(value)) return 0;
@@ -50,6 +51,7 @@ function DownloadScreen({
   selectedFormat,
   destinationName,
   isCustomDestination,
+  fileName,
 }: DownloadScreenProps) {
   const [status, setStatus] = useState<DownloadStatus>("idle");
   const [percentage, setPercentage] = useState(0);
@@ -59,11 +61,6 @@ function DownloadScreen({
   const downloadedSize = (totalSize * percentage) / 100;
   const speed = status === "downloading" ? 3.2 : 0;
   const remainingTime = speed > 0 ? (totalSize - downloadedSize) / speed : 0;
-  const fileName = `${videoInfo.title
-    .normalize("NFD")
-    .replace(/[\\u0300-\\u036f]/g, "")
-    .replace(/[^a-zA-Z0-9-_]+/g, "-")
-    .replace(/^-|-$/g, "")}.${selectedFormat.extension}`;
 
   useEffect(() => {
     if (status !== "downloading") return;
@@ -120,6 +117,7 @@ function DownloadScreen({
             selectedFormat={selectedFormat}
             destinationName={destinationName}
             isCustomDestination={isCustomDestination}
+            fileName={fileName}
           />
         </div>
       )}

@@ -12,6 +12,15 @@ import { MOCK_VIDEO } from "../data/downloadMock";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faArrowLeft } from "@fortawesome/free-solid-svg-icons";
 
+function createDefaultFileName(title: string, extension: string): string {
+  const safeTitle = title
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-zA-Z0-9-_]+/g, "-")
+    .replace(/^-|-$/g, "");
+  return `${safeTitle}.${extension}`;
+}
+
 function Downloader() {
   const [activeStep, setActiveStep] = useState<StepNumber>(1);
   const [url, setUrl] = useState("");
@@ -21,6 +30,7 @@ function Downloader() {
     () => MOCK_VIDEO.videoFormats.find((format) => format.quality === "720p") ?? null
   );
   const [selectedDirectoryName, setSelectedDirectoryName] = useState<string | null>(null);
+  const [customFileName, setCustomFileName] = useState("");
 
   const handleUrlChange = (value: string) => {
     setUrl(value);
@@ -52,6 +62,10 @@ function Downloader() {
     setIsAnalyzing(false);
   };
 
+  const defaultFileName = selectedFormat
+    ? createDefaultFileName(MOCK_VIDEO.title, selectedFormat.extension)
+    : "";
+
   return (
     <main className="mx-auto flex w-full min-w-0 flex-col items-center gap-8 px-4 py-8 sm:px-6 lg:px-10">
       <div className="flex w-full min-w-0 max-w-5xl flex-col items-center gap-8">
@@ -75,15 +89,19 @@ function Downloader() {
               onFormatChange={setSelectedFormat}
               onContinue={() => {
                 if (!selectedFormat) return;
+                setCustomFileName("");
                 setActiveStep(3);
               }}
             />
           )}
 
-          {activeStep === 3 && (
+          {activeStep === 3 && selectedFormat && (
             <FolderSelector
               selectedDirectoryName={selectedDirectoryName}
               onDirectoryChange={setSelectedDirectoryName}
+              defaultFileName={defaultFileName}
+              fileName={customFileName || defaultFileName}
+              onFileNameChange={setCustomFileName}
               onContinue={() => setActiveStep(4)}
             />
           )}
@@ -94,6 +112,7 @@ function Downloader() {
               selectedFormat={selectedFormat}
               destinationName={selectedDirectoryName ?? "Téléchargements (par défaut)"}
               isCustomDestination={selectedDirectoryName !== null}
+              fileName={customFileName.trim() || defaultFileName}
             />
           )}
         </div>
