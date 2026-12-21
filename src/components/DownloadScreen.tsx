@@ -11,6 +11,8 @@ import {
   faGaugeHigh,
   faClock,
   faHardDrive,
+  faEye,
+  faEyeSlash,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
@@ -24,7 +26,7 @@ type DownloadScreenProps = {
 };
 
 function getSizeInMb(fileSize: string): number {
-  const match = fileSize.match(/[\d.,]+/);
+  const match = fileSize.match(/[\\d.,]+/);
   if (!match) return 0;
   const value = Number(match[0].replace(",", "."));
   if (!Number.isFinite(value)) return 0;
@@ -51,6 +53,7 @@ function DownloadScreen({
 }: DownloadScreenProps) {
   const [status, setStatus] = useState<DownloadStatus>("idle");
   const [percentage, setPercentage] = useState(0);
+  const [isSummaryVisible, setIsSummaryVisible] = useState(true);
 
   const totalSize = useMemo(() => getSizeInMb(selectedFormat.fileSize), [selectedFormat.fileSize]);
   const downloadedSize = (totalSize * percentage) / 100;
@@ -58,7 +61,7 @@ function DownloadScreen({
   const remainingTime = speed > 0 ? (totalSize - downloadedSize) / speed : 0;
   const fileName = `${videoInfo.title
     .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[\\u0300-\\u036f]/g, "")
     .replace(/[^a-zA-Z0-9-_]+/g, "-")
     .replace(/^-|-$/g, "")}.${selectedFormat.extension}`;
 
@@ -84,7 +87,7 @@ function DownloadScreen({
   const isCancelled = status === "cancelled";
 
   return (
-    <section className="mx-auto w-full min-w-0 max-w-5xl">
+    <section className="mx-auto w-full min-w-0 max-w-full">
       <header className="flex items-center justify-center gap-3 text-center">
         <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary text-xl text-primary-content">
           <FontAwesomeIcon icon={faDownload} />
@@ -97,12 +100,29 @@ function DownloadScreen({
         </div>
       </header>
 
-      <DownloadSummary
-        videoInfo={videoInfo}
-        selectedFormat={selectedFormat}
-        destinationName={destinationName}
-        isCustomDestination={isCustomDestination}
-      />
+      <div className="mt-5 flex justify-end">
+        <button
+          type="button"
+          className="btn btn-sm btn-outline gap-2"
+          onClick={() => setIsSummaryVisible((visible) => !visible)}
+          aria-expanded={isSummaryVisible}
+          aria-controls="download-summary"
+        >
+          <FontAwesomeIcon icon={isSummaryVisible ? faEyeSlash : faEye} />
+          {isSummaryVisible ? "Masquer le récapitulatif" : "Afficher le récapitulatif"}
+        </button>
+      </div>
+
+      {isSummaryVisible && (
+        <div id="download-summary" className="mt-3">
+          <DownloadSummary
+            videoInfo={videoInfo}
+            selectedFormat={selectedFormat}
+            destinationName={destinationName}
+            isCustomDestination={isCustomDestination}
+          />
+        </div>
+      )}
 
       <section className="mt-5 rounded-2xl border border-base-300 bg-base-100 p-4 sm:p-6" aria-live="polite">
         <div className="flex flex-wrap items-center justify-between gap-3">
