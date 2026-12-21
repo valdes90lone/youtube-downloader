@@ -6,12 +6,24 @@ Application organisée en deux projets indépendants :
 youtube-downloader/
 ├── backend/   # API Flask + yt-dlp
 ├── frontend/  # React + TypeScript + Vite
+├── start.bat  # démarrage local sous Windows
 └── README.md
 ```
+
+## Démarrage rapide sous Windows
+
+Double-clique sur `start.bat` à la racine du projet. Le script ouvre deux fenêtres de terminal : une pour Flask et une pour Vite. Au premier démarrage, il crée l'environnement Python, installe les dépendances manquantes et crée les fichiers `.env` à partir des exemples s'ils n'existent pas encore.
+
+Après le premier démarrage, configure si nécessaire `backend/.env` et place ton export de cookies dans `backend/cookies.txt`. Le script ne remplace jamais un fichier `.env` déjà existant.
+
+Frontend : `http://127.0.0.1:5173`
+Backend : `http://127.0.0.1:5000`
 
 ## Frontend
 
 Prérequis : Node.js et npm.
+
+Installation manuelle :
 
 ```bash
 cd frontend
