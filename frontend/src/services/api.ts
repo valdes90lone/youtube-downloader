@@ -78,6 +78,7 @@ export async function startPlaylistDownload(payload: {
   url: string;
   scope: PlaylistScope;
   resolution: PlaylistResolution;
+  totalVideos: number;
 }) {
   return request<{ downloadId: string; status: string }>("/api/playlist/download", {
     method: "POST",
