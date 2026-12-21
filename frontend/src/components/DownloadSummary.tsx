@@ -37,6 +37,11 @@ function DownloadSummary({
 
   const details = [
     {
+      label: "Nom du fichier",
+      value: fileName,
+      icon: faFile,
+    },
+    {
       label: "Type",
       value: isVideo ? "Vidéo" : "Audio",
       icon: isVideo ? faFilm : faMusic,
