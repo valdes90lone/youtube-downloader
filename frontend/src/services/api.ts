@@ -1,4 +1,4 @@
-import type { MediaFormat, VideoInfo } from "../types/download";
+import type { VideoInfo } from "../types/download";
 const API_BASE_URL=import.meta.env.VITE_API_BASE_URL||"http://127.0.0.1:5000";
 export class ApiError extends Error {status:number;constructor(message:string,status:number){super(message);this.name="ApiError";this.status=status;}}
 async function request<T>(path:string,init:RequestInit={}):Promise<T>{
