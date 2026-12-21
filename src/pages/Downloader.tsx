@@ -62,9 +62,9 @@ function Downloader() {
   };
 
   console.log(
-    (url !== undefined &&
+    url !== undefined &&
       selectedFormat !== undefined &&
-      selectedFolder !== undefined)
+      selectedFolder !== undefined,
   );
   return (
     <main className="mx-auto flex w-full min-w-0 max-w-6xl flex-col items-center gap-8 px-4 py-8 sm:px-6 lg:px-8">
@@ -104,26 +104,12 @@ function Downloader() {
 
       <div className="flex gap-4">
         <button
-          className="btn btn-primary w-10 h-10 rounded-[50%]"
-          onClick={() =>
-            activeStep > 1
-              ? setActiveStep((step) => (step - 1) as StepNumber)
-              : alert("Careful ! You can't come back")
-          }
-          
+          type="button"
+          className="btn btn-primary h-10 w-10 rounded-full"
+          disabled={activeStep === 1}
+          onClick={() => setActiveStep((step) => (step - 1) as StepNumber)}
         >
           <FontAwesomeIcon icon={faArrowLeft} />
-        </button>
-        <button
-          className="btn btn-primary w-10 h-10 rounded-[50%]"
-          onClick={() =>
-            activeStep < 4
-              ? setActiveStep((step) => (step + 1) as StepNumber)
-              : setActiveStep(1)
-          }
-          
-        >
-          <FontAwesomeIcon icon={faArrowRight} />
         </button>
       </div>
     </main>
