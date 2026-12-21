@@ -18,6 +18,7 @@ export type DownloadSummaryProps = {
   selectedFormat: MediaFormat;
   destinationName: string;
   isCustomDestination: boolean;
+  fileName: string;
 };
 
 function DownloadSummary({
@@ -25,6 +26,7 @@ function DownloadSummary({
   selectedFormat,
   destinationName,
   isCustomDestination,
+  fileName,
 }: DownloadSummaryProps) {
   const isVideo = selectedFormat.kind === "video";
   const formatLabel = isVideo
