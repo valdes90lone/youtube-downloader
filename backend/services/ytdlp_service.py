@@ -42,7 +42,7 @@ def build_download_options(directory,filename,format_id,kind,extension,hook):
  return {**common_options(),"noplaylist":True,"format":fmt,"outtmpl":str(directory/f"{filename}.%(ext)s"),"merge_output_format":"mp4","progress_hooks":[hook],"overwrites":False,"windowsfilenames":True,**({"postprocessors":[{"key":"FFmpegExtractAudio","preferredcodec":extension,"preferredquality":"0"}]} if kind=="audio" else {})}
 def build_playlist_options(directory,quality,hook,playlist_hook):
  fmt="bestvideo+bestaudio/best" if quality=="best" else f"bestvideo[height<={int(quality)}]+bestaudio/best[height<={int(quality)}]"
- return {**common_options(90),"noplaylist":False,"format":fmt,"outtmpl":str(directory/"%(playlist_index)02d - %(title).180B.%(ext)s"),"merge_output_format":"mp4","progress_hooks":[hook],"playlist_hooks":[playlist_hook],"ignoreerrors":True,"windowsfilenames":True,"concurrent_fragment_downloads":4,"extractor_retries":5}
+ return {**common_options(90),"noplaylist":False,"format":fmt,"outtmpl":str(directory/"%(playlist_index)02d - %(title).180B.%(ext)s"),"merge_output_format":"mp4","progress_hooks":[hook],"ignoreerrors":True,"windowsfilenames":True,"concurrent_fragment_downloads":4,"extractor_retries":5}
 def download(url,options):
  with yt_dlp.YoutubeDL(options) as y:
   code=y.download([url])
