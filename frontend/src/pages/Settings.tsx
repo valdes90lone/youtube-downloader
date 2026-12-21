@@ -41,6 +41,17 @@ export default function Settings({ settings, onChange }: Props) {
         </div>
 
         <div className="rounded-2xl border border-base-300 bg-base-100 p-5 sm:p-6">
+          <h2 className="font-semibold">Étapes du téléchargement</h2>
+          <label className="mt-4 flex cursor-pointer items-start justify-between gap-4">
+            <span>
+              <span className="block text-sm font-medium">Ignorer automatiquement l'étape 2 (choix du format)</span>
+              <span className="mt-1 block text-xs text-base-content/60">Après l'analyse, l'application sélectionne le format correspondant à tes préférences et passe directement à l'étape 3. Tu peux désactiver cette option pour choisir manuellement.</span>
+            </span>
+            <input type="checkbox" className="toggle toggle-primary shrink-0" checked={settings.skipFormatStep} onChange={(e) => update({ skipFormatStep: e.target.checked })} />
+          </label>
+        </div>
+
+        <div className="rounded-2xl border border-base-300 bg-base-100 p-5 sm:p-6">
           <h2 className="font-semibold">Après le téléchargement</h2>
           <label className="mt-4 flex cursor-pointer items-start justify-between gap-4">
             <span>
