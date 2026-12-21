@@ -6,6 +6,7 @@ export type Props = {
 };
 
 export type StepId = "url" | "formats" | "folder" | "download";
+export type StepNumber = 1 | 2 | 3 | 4;
 
 export type WorkflowStep = {
   id: StepId;

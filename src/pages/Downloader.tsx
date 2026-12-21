@@ -6,13 +6,15 @@ import DownloadForm from "../components/DownloadForm";
 import VideoPreview from "../components/VideoPreview";
 import FolderSelector from "../components/FolderSelector";
 
-import type { MediaFormat, StepId } from "../types/download";
+import type { MediaFormat, StepNumber } from "../types/download";
 import type { FolderSelection } from "../types/folder";
 import { MOCK_VIDEO } from "../data/downloadMock";
 import { MOCK_FOLDERS } from "../data/folderMock";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faArrowLeft, faArrowRight } from "@fortawesome/free-solid-svg-icons";
 
 function Downloader() {
-  const [activeStep, setActiveStep] = useState<StepId>("url");
+  const [activeStep, setActiveStep] = useState<StepNumber>(1);
   const [url, setUrl] = useState("");
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -22,6 +24,8 @@ function Downloader() {
   const [selectedFolder, setSelectedFolder] = useState<FolderSelection | null>(
     null,
   );
+
+  console.log(url && selectedFolder && selectedFormat);
 
   const handleUrlChange = (value: string) => {
     setUrl(value);
@@ -50,18 +54,23 @@ function Downloader() {
     })();
 
     if (isYouTubeUrl) {
-      setActiveStep("formats");
+      setActiveStep(2);
     } else {
       setError("Impossible d'analyser cette URL. Vérifie le lien et réessaie.");
     }
     setIsAnalyzing(false);
   };
 
+  console.log(
+    (url !== undefined &&
+      selectedFormat !== undefined &&
+      selectedFolder !== undefined)
+  );
   return (
     <main className="mx-auto flex w-full min-w-0 max-w-6xl flex-col items-center gap-8 px-4 py-8 sm:px-6 lg:px-8">
       <Stepper currentStep={activeStep} />
 
-      {activeStep === "url" && (
+      {activeStep === 1 && (
         <DownloadForm
           url={url}
           onUrlChange={handleUrlChange}
@@ -71,27 +80,52 @@ function Downloader() {
         />
       )}
 
-      {activeStep === "formats" && (
+      {activeStep === 2 && (
         <VideoPreview
           videoInfo={MOCK_VIDEO}
           selectedFormat={selectedFormat}
           onFormatChange={setSelectedFormat}
           onContinue={() => {
             if (!selectedFormat) return;
-            setActiveStep("folder");
+            setActiveStep(3);
           }}
         />
       )}
 
-      {activeStep === "folder" && (
+      {activeStep === 3 && (
         <FolderSelector
           format={selectedFormat}
           selectedFolder={selectedFolder}
           folders={MOCK_FOLDERS}
           onFolderChange={setSelectedFolder}
-          onContinue={() => setActiveStep("download")}
+          onContinue={() => setActiveStep(4)}
         />
       )}
+
+      <div className="flex gap-4">
+        <button
+          className="btn btn-primary w-10 h-10 rounded-[50%]"
+          onClick={() =>
+            activeStep > 1
+              ? setActiveStep((step) => (step - 1) as StepNumber)
+              : alert("Careful ! You can't come back")
+          }
+          
+        >
+          <FontAwesomeIcon icon={faArrowLeft} />
+        </button>
+        <button
+          className="btn btn-primary w-10 h-10 rounded-[50%]"
+          onClick={() =>
+            activeStep < 4
+              ? setActiveStep((step) => (step + 1) as StepNumber)
+              : setActiveStep(1)
+          }
+          
+        >
+          <FontAwesomeIcon icon={faArrowRight} />
+        </button>
+      </div>
     </main>
   );
 }

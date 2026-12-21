@@ -2,15 +2,15 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCheck } from "@fortawesome/free-solid-svg-icons";
 
 import { WORKFLOW_STEPS } from "../data/downloadMock";
-import type { StepId } from "../types/download";
+import type { StepNumber } from "../types/download";
 
 type StepperProps = {
-  currentStep: StepId;
+  currentStep: StepNumber;
 };
 
 function Stepper({ currentStep }: StepperProps) {
   const currentIndex = WORKFLOW_STEPS.findIndex(
-    (step) => step.id === currentStep,
+    (step) => step.number === currentStep,
   );
 
   return (
@@ -29,9 +29,11 @@ function Stepper({ currentStep }: StepperProps) {
               <span
                 className={[
                   "flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 transition-colors duration-300",
-                  isCompleted && "border-primary bg-primary text-primary-content",
+                  isCompleted &&
+                    "border-primary bg-primary text-primary-content",
                   isActive && "border-primary bg-primary/10 text-primary",
-                  isUpcoming && "border-base-300 bg-base-200 text-base-content/50",
+                  isUpcoming &&
+                    "border-base-300 bg-base-200 text-base-content/50",
                 ]
                   .filter(Boolean)
                   .join(" ")}
