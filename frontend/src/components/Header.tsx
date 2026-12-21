@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 import { faBars } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import type { Props } from "../types/download";
+import type { HeaderProps } from "../types/download";
 import { checkHealth } from "../services/api";
 
 type BackendStatus = "checking" | "online" | "offline";
 
-function Header({ open, onToggleSidebar }: Props) {
+function Header({ open, onToggleSidebar }: HeaderProps) {
   const [backendStatus, setBackendStatus] = useState<BackendStatus>("checking");
 
   useEffect(() => {
