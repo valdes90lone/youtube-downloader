@@ -1,65 +1,72 @@
-# YouTube Downloader
+# VIDEO DOWNLOADER
 
-Interface web de démonstration pour préparer un téléchargement vidéo ou audio à travers un parcours guidé.
+Application organisée en deux projets indépendants :
 
-> Le projet est actuellement en phase frontend. Les données vidéo, les formats et les destinations sont simulés : aucun téléchargement réel ni écriture dans le système de fichiers n'est effectué.
+```text
+youtube-downloader/
+├── backend/   # API Flask + yt-dlp
+├── frontend/  # React + TypeScript + Vite
+└── README.md
+```
 
-## Fonctionnalités actuelles
-
-- Saisie et validation basique d'une URL YouTube.
-- Présentation des informations d'une vidéo de démonstration.
-- Sélection d'un format vidéo ou audio.
-- Sélection d'un dossier de destination simulé.
-- Personnalisation et validation du nom de fichier.
-- Récapitulatif des choix avant l'étape suivante.
-- Interface responsive avec navigation latérale.
-
-## Technologies
-
-- React
-- TypeScript
-- Vite
-- Tailwind CSS v4
-- daisyUI
-- Font Awesome
-
-## Installation
+## Frontend
 
 Prérequis : Node.js et npm.
 
 ```bash
+cd frontend
 npm install
 ```
 
-## Lancer le projet en développement
+Créer `frontend/.env` à partir de `frontend/.env.example`, puis lancer :
 
 ```bash
 npm run dev
 ```
 
-Vite affiche ensuite l'adresse locale à ouvrir dans le navigateur.
+La variable `VITE_API_BASE_URL` doit pointer vers l'API, par défaut `http://127.0.0.1:5000`.
 
-## Vérifier la compilation
+## Backend
+
+Prérequis : Python 3.11+ et FFmpeg installé et accessible dans PATH.
+
+Windows (PowerShell) :
+
+```powershell
+cd backend
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+Copy-Item .env.example .env
+python app.py
+```
+
+Linux/macOS :
 
 ```bash
-npm run build
+cd backend
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env
+python app.py
 ```
 
-## Structure principale
+API locale : `http://127.0.0.1:5000`.
 
-```text
-src/
-├── components/   # Composants d'interface réutilisables
-├── data/         # Données de démonstration
-├── pages/        # Écrans et orchestration du parcours
-├── types/        # Types TypeScript partagés
-├── assets/       # Ressources locales
-├── App.tsx       # Layout global
-└── index.css     # Thème et styles globaux
-```
+## Endpoints
 
-## Limites actuelles et évolutions
+- `GET /api/health` : santé du backend.
+- `GET /api/system/status` : présence des dépendances.
+- `POST /api/analyze` : analyse d'une URL YouTube.
+- `POST /api/download` : démarrage d'un téléchargement.
+- `GET /api/download/{id}/events` : progression SSE.
+- `GET /api/download/{id}/file` : récupération du fichier final.
 
-Le navigateur ne peut pas parcourir librement les dossiers de l'ordinateur. Une future intégration devra utiliser une API de sélection de fichiers compatible ou une application locale. Le moteur de téléchargement et son backend restent à intégrer.
+## Fonctionnement et limites
 
-Les prochaines évolutions envisagées sont la persistance des préférences, l'historique des téléchargements, puis l'intégration d'un backend capable de traiter les demandes autorisées.
+Le backend télécharge dans `backend/downloads`, puis le navigateur récupère le fichier final. Une page web ne peut pas transmettre au serveur le chemin local choisi dans le sélecteur de dossier du navigateur. La sélection de dossier actuelle ne constitue donc pas un chemin serveur.
+
+Les tâches sont conservées en mémoire du processus. Un redémarrage efface leur état. Avant un déploiement public, prévoir notamment stockage partagé, file de tâches, authentification, quotas, annulation et nettoyage automatique.
+
+Utiliser uniquement des contenus que vous êtes autorisé à télécharger et respecter les conditions des plateformes et les droits des titulaires.
