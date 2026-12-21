@@ -72,8 +72,8 @@ def events(job_id):
    while True:
     try:event=channel.get(timeout=15)
     except queue.Empty:
-     yield ": keep-alive\\n\\n";continue
-    yield "data: "+json.dumps(event)+"\\n\\n"
+     yield ": keep-alive\n\n";continue
+    yield "data: "+json.dumps(event)+"\n\n"
     if event.get("status") in {"done","error"}:break
   finally:manager.unsubscribe(job_id,channel)
  return Response(stream_with_context(stream()),mimetype="text/event-stream",headers={"Cache-Control":"no-cache","X-Accel-Buffering":"no"})
