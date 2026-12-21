@@ -8,7 +8,8 @@ import DownloadScreen from "../components/DownloadScreen";
 import type { MediaFormat, StepNumber, VideoInfo } from "../types/download";
 import * as api from "../services/api";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faArrowLeft } from "@fortawesome/free-solid-svg-icons";
+import { faArrowLeft, faVideo, faList } from "@fortawesome/free-solid-svg-icons";
+import PlaylistDownloader from "../components/PlaylistDownloader";
 
 function createDefaultFileName(title: string, extension: string) {
   const safe = title
@@ -20,6 +21,7 @@ function createDefaultFileName(title: string, extension: string) {
 }
 
 export default function Downloader() {
+  const [mode, setMode] = useState<"video" | "playlist">("video");
   const [activeStep, setActiveStep] = useState<StepNumber>(1);
   const [url, setUrl] = useState("");
   const [isAnalyzing, setIsAnalyzing] = useState(false);
