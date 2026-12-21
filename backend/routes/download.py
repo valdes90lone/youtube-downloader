@@ -8,7 +8,7 @@ from utils.validators import validate_filename, validate_format_id, validate_url
 download_bp=Blueprint("download",__name__,url_prefix="/api")
 logger=logging.getLogger("video_downloader")
 def _stem(value):
- value=re.sub(r'[<>:"/\\|?*\x00-\x1f]+',"-",value).strip(" .-")
+ value=re.sub(r'[<>:"/\\|?*\x00-\x1f]',"",str(value)).strip().rstrip(" .")
  return value[:120] or "media"
 def _video_job(jid,url,name,fmt,kind,ext,root):
  folder=root/jid;folder.mkdir(parents=True,exist_ok=False)
