@@ -43,7 +43,7 @@ export default function PlaylistDownloader() {
   const [progressMessage, setProgressMessage] = useState("");
   const unsubscribeRef = useRef<(() => void) | null>(null);
 
-  useEffect(() => () => unsubscribeRef.current?.(), []);
+  useEffect(() => () => { unsubscribeRef.current?.(); }, []);
 
   async function handleAnalyze(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
