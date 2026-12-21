@@ -40,7 +40,7 @@ def _playlist_job(jid,url,quality,title,total_count,root):
  def hook(d):
   if d.get("status")=="downloading":
    state["current"]=d.get("playlist_index") or state["current"];total=d.get("total_bytes") or d.get("total_bytes_estimate");done=d.get("downloaded_bytes") or 0
-   manager.publish(jid,status="downloading",progress=state["completed"]*100/max(state["total"],1),currentVideo=state["current"],totalVideos=state["total"],completedVideos=state["completed"],currentTitle=d.get("info_dict",{}).get("title"),downloadedBytes=done,totalBytes=total,speed=d.get("speed"),eta=d.get("eta"))
+   fraction=(done/total) if total else 0\n   manager.publish(jid,status="downloading",progress=(state["completed"]+fraction)*100/max(state["total"],1),currentVideo=state["current"],totalVideos=state["total"],completedVideos=state["completed"],currentTitle=d.get("info_dict",{}).get("title"),downloadedBytes=done,totalBytes=total,speed=d.get("speed"),eta=d.get("eta"))
   elif d.get("status")=="finished":
    state["completed"]+=1
    manager.publish(jid,status="processing",progress=state["completed"]*100/max(state["total"],1),completedVideos=state["completed"],totalVideos=state["total"],message="Vidéo terminée, passage à la suivante…")
