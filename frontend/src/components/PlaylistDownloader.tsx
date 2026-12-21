@@ -1,23 +1,95 @@
-import {useState} from "react";
-import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
-import {faList,faMagnifyingGlass,faDownload,faCircleCheck,faVideo,faClock,faFileZipper} from "@fortawesome/free-solid-svg-icons";
+import { useState } from "react";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faList, faMagnifyingGlass, faDownload, faCircleCheck, faVideo, faClock, faFileZipper } from "@fortawesome/free-solid-svg-icons";
 import * as api from "../services/api";
-import type {DownloadEvent,PlaylistInfo} from "../services/api";
-type State="idle"|"analyzing"|"ready"|"queued"|"downloading"|"processing"|"completed"|"error";
-export default function PlaylistDownloader(){
- const [url,setUrl]=useState("");const [info,setInfo]=useState<PlaylistInfo|null>(null);const [quality,setQuality]=useState("720");
- const [state,setState]=useState<State>("idle");const [error,setError]=useState("");const [event,setEvent]=useState<DownloadEvent|null>(null);
- async function analyze(){setState("analyzing");setError("");setInfo(null);try{const result=await api.analyzePlaylist(url.trim());setInfo(result);setState("ready");}catch(e){setState("error");setError(e instanceof Error?e.message:"Analyse impossible.");}}
- async function start(){if(!info)return;setState("queued");setError("");setEvent(null);try{const {downloadId}=await api.startPlaylistDownload({url:url.trim(),quality,title:info.title,videoCount:info.videoCount});api.subscribeToProgress(downloadId,(e)=>{setEvent(e);if(e.status==="done"){setState("completed");if(e.fileUrl){const a=document.createElement("a");a.href=api.getDownloadFileUrl(e.fileUrl);a.download=e.filename||"playlist.zip";document.body.appendChild(a);a.click();a.remove();}}else if(e.status==="error"){setState("error");setError(e.message||"Le téléchargement a échoué.");}else if(e.status==="processing")setState("processing");else if(e.status==="downloading")setState("downloading");},m=>{setError(m);});}catch(e){setState("error");setError(e instanceof Error?e.message:"Démarrage impossible.");}}
- const active=["queued","downloading","processing"].includes(state);
- return <section className="mx-auto w-full max-w-5xl rounded-2xl border border-base-300 bg-base-200 p-4 sm:p-6">
- <header className="mb-5 flex items-center gap-3"><span className="grid h-12 w-12 place-items-center rounded-xl bg-primary text-xl text-primary-content"><FontAwesomeIcon icon={faList}/></span><div><h2 className="text-xl font-bold sm:text-2xl">Télécharger une playlist complète</h2><p className="text-sm text-base-content/60">Analyse toutes les vidéos puis récupère-les dans une archive ZIP.</p></div></header>
- <div className="flex flex-col gap-3 sm:flex-row"><input className="input input-bordered min-w-0 flex-1" value={url} onChange={e=>setUrl(e.target.value)} placeholder="Colle l'URL de la playlist YouTube" disabled={active}/><button className="btn btn-primary" onClick={analyze} disabled={!url.trim()||active||state==="analyzing"}><FontAwesomeIcon icon={faMagnifyingGlass}/>{state==="analyzing"?"Analyse…":"Analyser la playlist"}</button></div>
- {error&&<p role="alert" className="mt-4 rounded-lg bg-error/10 p-3 text-sm text-error">{error}</p>}
- {info&&<><div className="mt-5 rounded-xl border border-base-300 bg-base-100 p-4"><div className="flex flex-col gap-4 sm:flex-row">{info.thumbnailUrl&&<img src={info.thumbnailUrl} alt="" className="h-28 w-full rounded-lg object-cover sm:w-44"/>}<div className="min-w-0 flex-1"><h3 className="text-lg font-bold">{info.title}</h3><p className="text-sm text-base-content/60">{info.uploader}</p><p className="mt-2 flex items-center gap-2 text-sm"><FontAwesomeIcon icon={faVideo}/>{info.videoCount} vidéos détectées</p>{info.truncated&&<p className="mt-2 text-xs text-warning">Limite d'analyse atteinte ({info.videoCount}). Augmente PLAYLIST_MAX_ENTRIES dans backend/.env pour les très grandes playlists.</p>}</div></div>
- <label className="mt-4 block text-sm font-semibold" htmlFor="playlist-quality">Qualité vidéo maximale</label><select id="playlist-quality" className="select select-bordered mt-2 w-full sm:max-w-xs" value={quality} onChange={e=>setQuality(e.target.value)} disabled={active}><option value="360">360p</option><option value="480">480p</option><option value="720">720p HD</option><option value="1080">1080p Full HD</option><option value="best">Meilleure qualité disponible</option></select>
- <div className="mt-4 flex flex-wrap items-center justify-between gap-3"><p className="text-xs text-base-content/60">Les vidéos sont téléchargées dans l'ordre, puis regroupées dans un fichier ZIP.</p><button className="btn btn-primary" onClick={start} disabled={active||state==="completed"}><FontAwesomeIcon icon={state==="completed"?faCircleCheck:faDownload}/>{state==="completed"?"Playlist téléchargée":active?"Téléchargement…":"Télécharger toute la playlist"}</button></div></div>
- <div className="mt-4 max-h-72 overflow-auto rounded-xl border border-base-300 bg-base-100">{info.entries.map((entry,i)=><div key={entry.id||i} className="flex items-center gap-3 border-b border-base-200 p-3 last:border-0"><span className="w-7 shrink-0 text-xs text-base-content/50">{i+1}.</span>{entry.thumbnailUrl&&<img src={entry.thumbnailUrl} alt="" className="h-10 w-16 rounded object-cover"/>}<span className="min-w-0 flex-1 truncate text-sm">{entry.title}</span><span className="shrink-0 text-xs text-base-content/50"><FontAwesomeIcon icon={faClock}/> {entry.duration!=null?`${Math.floor(entry.duration/60)}:${String(Math.floor(entry.duration%60)).padStart(2,"0")}`:"—"}</span></div>)}</div></>}
- {active||state==="completed"?<div className="mt-5 rounded-xl border border-base-300 bg-base-100 p-4" aria-live="polite"><div className="flex items-center justify-between gap-3"><strong>{state==="completed"?"Playlist terminée":state==="processing"?"Finalisation": "Téléchargement de la playlist"}</strong><span className="badge badge-info">{Math.round(event?.progress||0)}%</span></div><progress className="progress progress-primary mt-3 w-full" value={event?.progress||0} max="100"/><p className="mt-2 text-sm">{event?.currentTitle||event?.message||"Préparation…"}</p><div className="mt-3 grid grid-cols-2 gap-2 text-sm sm:grid-cols-5"><span>{event?.completedVideos||0} terminées</span><span>{event?.totalVideos||info?.videoCount||0} vidéos</span><span>{api.formatSpeed(event?.speed)}</span><span>{api.formatEta(event?.eta)} restantes</span><span>{api.formatBytes(event?.downloadedBytes)} / {api.formatBytes(event?.totalBytes)} (vidéo en cours)</span></div>{state==="completed"&&<p className="mt-3 flex items-center gap-2 text-success"><FontAwesomeIcon icon={faFileZipper}/>Archive ZIP envoyée au navigateur.</p>}</div>:null}
- </section>;
+import type { AppSettings } from "../types/download";
+import type { PlaylistInfo } from "../services/api";
+
+type Props = {
+  settings: AppSettings;
+  onDownloadStarted: (downloadId: string, title: string, mediaType: "playlist") => void;
+};
+
+type State = "idle" | "analyzing" | "ready" | "starting" | "error";
+
+export default function PlaylistDownloader({ settings, onDownloadStarted }: Props) {
+  const [url, setUrl] = useState("");
+  const [info, setInfo] = useState<PlaylistInfo | null>(null);
+  const [quality, setQuality] = useState(settings.defaultQuality.replace("p", ""));
+  const [state, setState] = useState<State>("idle");
+  const [error, setError] = useState("");
+
+  async function analyze() {
+    setState("analyzing");
+    setError("");
+    setInfo(null);
+    try {
+      const result = await api.analyzePlaylist(url.trim());
+      setInfo(result);
+      setState("ready");
+    } catch (reason) {
+      setState("error");
+      setError(reason instanceof Error ? reason.message : "Analyse impossible.");
+    }
+  }
+
+  async function start() {
+    if (!info) return;
+    setState("starting");
+    setError("");
+    try {
+      const { downloadId } = await api.startPlaylistDownload({ url: url.trim(), quality, title: info.title, videoCount: info.videoCount });
+      onDownloadStarted(downloadId, info.title, "playlist");
+    } catch (reason) {
+      setState("error");
+      setError(reason instanceof Error ? reason.message : "Démarrage impossible.");
+    }
+  }
+
+  return (
+    <section className="mx-auto w-full max-w-5xl rounded-2xl border border-base-300 bg-base-200 p-4 sm:p-6">
+      <header className="mb-5 flex items-center gap-3">
+        <span className="grid h-12 w-12 place-items-center rounded-xl bg-primary text-xl text-primary-content"><FontAwesomeIcon icon={faList}/></span>
+        <div><h2 className="text-xl font-bold sm:text-2xl">Télécharger une playlist complète</h2><p className="text-sm text-base-content/60">Analyse toutes les vidéos puis récupère-les dans une archive ZIP.</p></div>
+      </header>
+      <div className="flex flex-col gap-3 sm:flex-row">
+        <input className="input input-bordered min-w-0 flex-1" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="Colle l'URL de la playlist YouTube" disabled={state === "starting"}/>
+        <button className="btn btn-primary" onClick={analyze} disabled={!url.trim() || state === "analyzing" || state === "starting"}><FontAwesomeIcon icon={faMagnifyingGlass}/>{state === "analyzing" ? "Analyse…" : "Analyser la playlist"}</button>
+      </div>
+      {error && <p role="alert" className="mt-4 rounded-lg bg-error/10 p-3 text-sm text-error">{error}</p>}
+      {info && (
+        <>
+          <div className="mt-5 rounded-xl border border-base-300 bg-base-100 p-4">
+            <div className="flex flex-col gap-4 sm:flex-row">
+              {info.thumbnailUrl && <img src={info.thumbnailUrl} alt="" className="h-28 w-full rounded-lg object-cover sm:w-44"/>}
+              <div className="min-w-0 flex-1">
+                <h3 className="text-lg font-bold">{info.title}</h3><p className="text-sm text-base-content/60">{info.uploader}</p>
+                <p className="mt-2 flex items-center gap-2 text-sm"><FontAwesomeIcon icon={faVideo}/>{info.videoCount} vidéos détectées</p>
+                {info.truncated && <p className="mt-2 text-xs text-warning">Limite d'analyse atteinte ({info.videoCount}). Augmente PLAYLIST_MAX_ENTRIES dans backend/.env pour les très grandes playlists.</p>}
+              </div>
+            </div>
+            <label className="mt-4 block text-sm font-semibold" htmlFor="playlist-quality">Qualité vidéo maximale</label>
+            <select id="playlist-quality" className="select select-bordered mt-2 w-full sm:max-w-xs" value={quality} onChange={(e) => setQuality(e.target.value)} disabled={state === "starting"}>
+              <option value="360">360p</option><option value="480">480p</option><option value="720">720p HD</option><option value="1080">1080p Full HD</option><option value="best">Meilleure qualité disponible</option>
+            </select>
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+              <p className="text-xs text-base-content/60">Les vidéos seront regroupées dans une archive ZIP. Le suivi reste actif en changeant de page.</p>
+              <button className="btn btn-primary" onClick={start} disabled={state === "starting"}><FontAwesomeIcon icon={faDownload}/>{state === "starting" ? "Démarrage…" : "Télécharger toute la playlist"}</button>
+            </div>
+          </div>
+          <div className="mt-4 max-h-72 overflow-auto rounded-xl border border-base-300 bg-base-100">
+            {info.entries.map((entry, index) => (
+              <div key={entry.id || index} className="flex items-center gap-3 border-b border-base-200 p-3 last:border-0">
+                <span className="w-7 shrink-0 text-xs text-base-content/50">{index + 1}.</span>
+                {entry.thumbnailUrl && <img src={entry.thumbnailUrl} alt="" className="h-10 w-16 rounded object-cover"/>}
+                <span className="min-w-0 flex-1 truncate text-sm">{entry.title}</span>
+                <span className="shrink-0 text-xs text-base-content/50"><FontAwesomeIcon icon={faClock}/> {entry.duration != null ? `${Math.floor(entry.duration / 60)}:${String(Math.floor(entry.duration % 60)).padStart(2, "0")}` : "—"}</span>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
+      <p className="mt-4 flex items-center gap-2 text-xs text-base-content/50"><FontAwesomeIcon icon={faCircleCheck}/>Une fois démarré, le téléchargement apparaît dans « Téléchargements en cours ».</p>
+    </section>
+  );
 }
