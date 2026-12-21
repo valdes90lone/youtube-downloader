@@ -15,7 +15,7 @@ import { faArrowLeft } from "@fortawesome/free-solid-svg-icons";
 function createDefaultFileName(title: string, extension: string): string {
   const safeTitle = title
     .normalize("NFD")
-    .replace(/[\\u0300-\\u036f]/g, "")
+    .replace(/[\u0300-\u036f]/g, "")
     .replace(/[^a-zA-Z0-9-_]+/g, "-")
     .replace(/^-|-$/g, "");
   return `${safeTitle}.${extension}`;
