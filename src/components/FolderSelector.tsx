@@ -4,6 +4,7 @@ import {
   faFolderOpen,
   faCircleInfo,
   faArrowRight,
+  faFileSignature,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
@@ -15,12 +16,18 @@ type PickerWindow = Window & {
 type FolderSelectorProps = {
   selectedDirectoryName: string | null;
   onDirectoryChange: (directoryName: string | null) => void;
+  defaultFileName: string;
+  fileName: string;
+  onFileNameChange: (fileName: string) => void;
   onContinue: () => void;
 };
 
 function FolderSelector({
   selectedDirectoryName,
   onDirectoryChange,
+  defaultFileName,
+  fileName,
+  onFileNameChange,
   onContinue,
 }: FolderSelectorProps) {
   const [error, setError] = useState("");
@@ -45,6 +52,21 @@ function FolderSelector({
     }
   }
 
+  const trimmedFileName = fileName.trim();
+  const isValidFileName =
+    trimmedFileName.length > 0 &&
+    !/[<>:"/\\|?*]/.test(trimmedFileName) &&
+    !trimmedFileName.endsWith(".");
+
+  function handleContinue() {
+    if (!isValidFileName) {
+      setError("Saisis un nom de fichier valide, sans caractère interdit.");
+      return;
+    }
+    setError("");
+    onContinue();
+  }
+
   return (
     <section className="mx-auto flex w-full max-w-3xl flex-col gap-6 rounded-2xl border border-base-300 bg-base-200 p-4 shadow-xl sm:p-6 lg:p-8">
       <header className="flex items-center gap-3">
@@ -52,9 +74,9 @@ function FolderSelector({
           <FontAwesomeIcon icon={faFolderOpen} />
         </span>
         <div className="min-w-0">
-          <h2 className="text-xl font-bold sm:text-2xl">Choisir la destination</h2>
+          <h2 className="text-xl font-bold sm:text-2xl">Destination et nom du fichier</h2>
           <p className="text-sm text-base-content/60">
-            Sélectionne où enregistrer ton fichier ou conserve le dossier habituel.
+            Choisis le dossier de destination et personnalise le nom du fichier.
           </p>
         </div>
       </header>
@@ -92,16 +114,40 @@ function FolderSelector({
             </button>
           )}
         </div>
-        {error && (
-          <p role="status" className="mt-4 flex items-start gap-2 text-sm text-warning">
-            <FontAwesomeIcon icon={faCircleInfo} className="mt-0.5 shrink-0" />
-            {error}
-          </p>
-        )}
       </div>
 
+      <div className="rounded-xl border border-base-300 bg-base-100 p-4 sm:p-5">
+        <label htmlFor="download-file-name" className="mb-2 flex items-center gap-2 font-semibold">
+          <FontAwesomeIcon icon={faFileSignature} className="text-primary" />
+          Nom du fichier
+        </label>
+        <input
+          id="download-file-name"
+          type="text"
+          className="input input-bordered w-full"
+          value={fileName}
+          placeholder={defaultFileName}
+          maxLength={180}
+          aria-describedby="file-name-help"
+          onChange={(event) => {
+            onFileNameChange(event.target.value);
+            setError("");
+          }}
+        />
+        <p id="file-name-help" className="mt-2 text-xs text-base-content/60">
+          L'extension du format sélectionné est incluse. Évite les caractères suivants : \\ / : * ? " &lt; &gt; |
+        </p>
+      </div>
+
+      {error && (
+        <p role="alert" className="flex items-start gap-2 text-sm text-warning">
+          <FontAwesomeIcon icon={faCircleInfo} className="mt-0.5 shrink-0" />
+          {error}
+        </p>
+      )}
+
       <div className="flex justify-center">
-        <button type="button" className="btn btn-primary w-full sm:w-auto" onClick={onContinue}>
+        <button type="button" className="btn btn-primary w-full sm:w-auto" onClick={handleContinue}>
           Continuer
           <FontAwesomeIcon icon={faArrowRight} />
         </button>
