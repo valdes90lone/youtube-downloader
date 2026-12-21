@@ -5,6 +5,7 @@ import Stepper from "../components/Stepper";
 import DownloadForm from "../components/DownloadForm";
 import VideoPreview from "../components/VideoPreview";
 import FolderSelector from "../components/FolderSelector";
+import DownloadScreen from "../components/DownloadScreen";
 
 import type { MediaFormat, StepNumber } from "../types/download";
 import type { FolderSelection } from "../types/folder";
@@ -12,10 +13,9 @@ import { MOCK_VIDEO } from "../data/downloadMock";
 import { MOCK_FOLDERS } from "../data/folderMock";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faArrowLeft } from "@fortawesome/free-solid-svg-icons";
-import DownloadScreen from "../components/DownloadScreen";
 
 function Downloader() {
-  const [activeStep, setActiveStep] = useState<StepNumber>(4);
+  const [activeStep, setActiveStep] = useState<StepNumber>(1);
   const [url, setUrl] = useState("");
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -25,7 +25,6 @@ function Downloader() {
   const [selectedFolder, setSelectedFolder] = useState<FolderSelection | null>(
     null,
   );
-  console.log(selectedFolder);
 
   const handleUrlChange = (value: string) => {
     setUrl(value);
@@ -61,13 +60,8 @@ function Downloader() {
     setIsAnalyzing(false);
   };
 
-  console.log(
-    url !== undefined &&
-      selectedFormat !== undefined &&
-      selectedFolder !== undefined,
-  );
   return (
-    <main className="mx-auto flex w-full min-w-0 max-w-6xl flex-col items-center gap-8 px-4 py-8 sm:px-6 lg:px-8 relative">
+    <main className="relative mx-auto flex w-full min-w-0 max-w-6xl flex-col items-center gap-8 px-4 py-8 sm:px-6 lg:px-8">
       <Stepper currentStep={activeStep} />
 
       {activeStep === 1 && (
@@ -102,20 +96,22 @@ function Downloader() {
         />
       )}
 
-      {selectedFolder !== null && activeStep === 4 && (
+      {activeStep === 4 && selectedFolder !== null && (
         <DownloadScreen
           videoInfo={MOCK_VIDEO}
+          selectedFormat={selectedFormat}
           folderInfo={selectedFolder}
-          name="papa"
+          folders={MOCK_FOLDERS}
         />
       )}
 
-      <div className="flex gap-4 self-start absolute -bottom-40 right-3 lg:right-0 lg:top-2 lg:left-2">
+      <div className="flex gap-4 self-start">
         <button
           type="button"
           className="btn btn-primary h-10 w-10 rounded-full"
           disabled={activeStep === 1}
           onClick={() => setActiveStep((step) => (step - 1) as StepNumber)}
+          aria-label="Revenir à l'étape précédente"
         >
           <FontAwesomeIcon icon={faArrowLeft} />
         </button>
