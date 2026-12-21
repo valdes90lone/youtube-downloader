@@ -42,8 +42,8 @@ class DownloadManager:
     if q in j.subscribers:j.subscribers.remove(q)
  def start(self,jid,target,*args):threading.Thread(target=self._run,args=(jid,target,args),daemon=True).start()
  def _run(self,jid,target,args):
-  acquired=self.semaphore.acquire(blocking=False)
-  if not acquired:self.publish(jid,status="error",message="Limite de téléchargements simultanés atteinte. Réessaie après la fin d'un téléchargement.");return
+  self.publish(jid,status="queued",message="En attente d’un créneau de téléchargement…")
+  self.semaphore.acquire()
   try:
    self.publish(jid,status="downloading",progress=0,message="Démarrage…");target(*args)
   except Exception as exc:
