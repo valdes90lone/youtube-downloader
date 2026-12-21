@@ -4,13 +4,10 @@ import type { FormEventHandler } from "react";
 import Stepper from "../components/Stepper";
 import DownloadForm from "../components/DownloadForm";
 import VideoPreview from "../components/VideoPreview";
-import FolderSelector from "../components/FolderSelector";
 import DownloadScreen from "../components/DownloadScreen";
 
 import type { MediaFormat, StepNumber } from "../types/download";
-import type { FolderSelection } from "../types/folder";
 import { MOCK_VIDEO } from "../data/downloadMock";
-import { MOCK_FOLDERS } from "../data/folderMock";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faArrowLeft } from "@fortawesome/free-solid-svg-icons";
 
@@ -20,9 +17,6 @@ function Downloader() {
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [selectedFormat, setSelectedFormat] = useState<MediaFormat | null>(
-    null,
-  );
-  const [selectedFolder, setSelectedFolder] = useState<FolderSelection | null>(
     null,
   );
 
@@ -86,22 +80,10 @@ function Downloader() {
         />
       )}
 
-      {activeStep === 3 && (
-        <FolderSelector
-          format={selectedFormat}
-          selectedFolder={selectedFolder}
-          folders={MOCK_FOLDERS}
-          onFolderChange={setSelectedFolder}
-          onContinue={() => setActiveStep(4)}
-        />
-      )}
-
-      {activeStep === 4 && selectedFolder !== null && (
+      {activeStep === 3 && selectedFormat && (
         <DownloadScreen
           videoInfo={MOCK_VIDEO}
           selectedFormat={selectedFormat}
-          folderInfo={selectedFolder}
-          folders={MOCK_FOLDERS}
         />
       )}
 
