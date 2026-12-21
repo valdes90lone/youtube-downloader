@@ -56,7 +56,11 @@ export default function Downloader() {
 
   return (
     <main className="mx-auto flex w-full min-w-0 flex-col items-center gap-8 px-4 py-8 sm:px-6 lg:px-10">
-      <div className="flex w-full min-w-0 max-w-5xl flex-col items-center gap-8">
+      <div className="flex w-full max-w-5xl justify-center gap-2">
+        <button type="button" className={mode === "video" ? "btn btn-primary" : "btn btn-outline"} onClick={() => setMode("video")}><FontAwesomeIcon icon={faVideo}/> Vidéo individuelle</button>
+        <button type="button" className={mode === "playlist" ? "btn btn-primary" : "btn btn-outline"} onClick={() => setMode("playlist")}><FontAwesomeIcon icon={faList}/> Playlist complète</button>
+      </div>
+      {mode === "playlist" ? <PlaylistDownloader /> : <div className="flex w-full min-w-0 max-w-5xl flex-col items-center gap-8">
         <Stepper currentStep={activeStep} />
         <div className="flex w-full min-w-0 justify-center">
           {activeStep === 1 && (
@@ -113,7 +117,7 @@ export default function Downloader() {
             <FontAwesomeIcon icon={faArrowLeft} />
           </button>
         </div>
-      </div>
+      </div>}
     </main>
   );
 }
