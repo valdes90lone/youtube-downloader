@@ -5,8 +5,8 @@ export type Props = {
   onToggleSidebar: () => void;
 };
 
-export type StepId = "url" | "formats" | "folder" | "download";
-export type StepNumber = 1 | 2 | 3 | 4;
+export type StepId = "url" | "formats" | "download";
+export type StepNumber = 1 | 2 | 3;
 
 export type WorkflowStep = {
   id: StepId;
@@ -33,8 +33,6 @@ export type AudioFormat = {
   extension: "mp3" | "m4a" | "wav";
   fileSize: string;
 };
-
-
 
 export type VideoInfo = {
   title: string;
