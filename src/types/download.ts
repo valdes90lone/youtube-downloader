@@ -5,12 +5,12 @@ export type Props = {
   onToggleSidebar: () => void;
 };
 
-export type StepId = "url" | "formats" | "download";
-export type StepNumber = 1 | 2 | 3;
+export type StepId = "url" | "formats" | "folder" | "download";
+export type StepNumber = 1 | 2 | 3 | 4;
 
 export type WorkflowStep = {
   id: StepId;
-  number: number;
+  number: StepNumber;
   label: string;
   description: string;
   icon: IconDefinition;
