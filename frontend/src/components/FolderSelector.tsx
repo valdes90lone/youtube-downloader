@@ -24,8 +24,6 @@ type FolderSelectorProps = {
 
 function FolderSelector({
   selectedDirectoryName,
-  onDirectoryChange,
-  defaultFileName,
   fileName,
   onFileNameChange,
   onContinue,
@@ -34,18 +32,14 @@ function FolderSelector({
 
   async function handleChooseDirectory() {
     const pickerWindow = window as PickerWindow;
-
     if (!pickerWindow.showDirectoryPicker) {
-      setError(
-        "La sélection de dossier n'est pas prise en charge par ce navigateur. Tu peux continuer avec le dossier de téléchargement par défaut.",
-      );
+      setError("La sélection de dossier n'est pas prise en charge par ce navigateur.");
       return;
     }
-
     try {
       const directory = await pickerWindow.showDirectoryPicker();
-      onDirectoryChange(directory.name);
-      setError("");
+      // Le navigateur ne transmet que le nom du dossier : le serveur ne peut pas écrire directement dedans.
+      setError(`Dossier « ${directory.name} » sélectionné. Le téléchargement sera proposé par le navigateur.`);
     } catch (reason) {
       if (reason instanceof DOMException && reason.name === "AbortError") return;
       setError("Impossible d'accéder à ce dossier. Essaie de nouveau.");
@@ -75,9 +69,7 @@ function FolderSelector({
         </span>
         <div className="min-w-0">
           <h2 className="text-xl font-bold sm:text-2xl">Destination et nom du fichier</h2>
-          <p className="text-sm text-base-content/60">
-            Choisis le dossier de destination et personnalise le nom du fichier.
-          </p>
+          <p className="text-sm text-base-content/60">Choisis la destination et personnalise le nom du fichier.</p>
         </div>
       </header>
 
@@ -87,69 +79,45 @@ function FolderSelector({
             <FontAwesomeIcon icon={faFolder} />
           </span>
           <div className="min-w-0">
-            <p className="font-semibold">
-              {selectedDirectoryName ?? "Téléchargements (par défaut)"}
-            </p>
-            <span className={selectedDirectoryName ? "badge badge-success badge-sm mt-2" : "badge badge-ghost badge-sm mt-2"}>
-              {selectedDirectoryName ? "Dossier personnalisé" : "Destination du navigateur"}
-            </span>
+            <p className="font-semibold">{selectedDirectoryName ?? "Téléchargements (par défaut)"}</p>
+            <span className="badge badge-ghost badge-sm mt-2">Destination gérée par le navigateur</span>
           </div>
         </div>
-
         <div className="mt-5 flex flex-col justify-center gap-2 sm:flex-row">
           <button type="button" className="btn btn-outline" onClick={handleChooseDirectory}>
-            <FontAwesomeIcon icon={faFolderOpen} />
-            Choisir un dossier
+            <FontAwesomeIcon icon={faFolderOpen} /> Choisir un dossier
           </button>
-          {selectedDirectoryName && (
-            <button
-              type="button"
-              className="btn btn-ghost"
-              onClick={() => {
-                onDirectoryChange(null);
-                setError("");
-              }}
-            >
-              Utiliser par défaut
-            </button>
-          )}
         </div>
       </div>
 
       <div className="rounded-xl border border-base-300 bg-base-100 p-4 sm:p-5">
         <label htmlFor="download-file-name" className="mb-2 flex items-center gap-2 font-semibold">
-          <FontAwesomeIcon icon={faFileSignature} className="text-primary" />
-          Nom du fichier
+          <FontAwesomeIcon icon={faFileSignature} className="text-primary" /> Nom du fichier
         </label>
         <input
           id="download-file-name"
           type="text"
           className="input input-bordered w-full"
           value={fileName}
-          placeholder={defaultFileName}
-          maxLength={180}
+          placeholder="Saisis le nom du fichier"
+          maxLength={160}
           aria-describedby="file-name-help"
-          onChange={(event) => {
-            onFileNameChange(event.target.value);
-            setError("");
-          }}
+          onChange={(event) => { onFileNameChange(event.target.value); setError(""); }}
         />
         <p id="file-name-help" className="mt-2 text-xs text-base-content/60">
-          L'extension du format sélectionné est incluse. Évite les caractères suivants : \\ / : * ? " &lt; &gt; |
+          Le titre de la vidéo est proposé automatiquement au départ. Si tu effaces le champ, il reste vide. L'extension est ajoutée selon le format choisi.
         </p>
       </div>
 
       {error && (
         <p role="alert" className="flex items-start gap-2 text-sm text-warning">
-          <FontAwesomeIcon icon={faCircleInfo} className="mt-0.5 shrink-0" />
-          {error}
+          <FontAwesomeIcon icon={faCircleInfo} className="mt-0.5 shrink-0" /> {error}
         </p>
       )}
 
       <div className="flex justify-center">
         <button type="button" className="btn btn-primary w-full sm:w-auto" onClick={handleContinue}>
-          Continuer
-          <FontAwesomeIcon icon={faArrowRight} />
+          Continuer <FontAwesomeIcon icon={faArrowRight} />
         </button>
       </div>
     </section>
