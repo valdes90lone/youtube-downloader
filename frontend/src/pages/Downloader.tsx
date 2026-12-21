@@ -5,22 +5,23 @@ import DownloadForm from "../components/DownloadForm";
 import VideoPreview from "../components/VideoPreview";
 import FolderSelector from "../components/FolderSelector";
 import DownloadScreen from "../components/DownloadScreen";
-import type { MediaFormat, StepNumber, VideoInfo } from "../types/download";
+import type { AppSettings, DownloadTask, MediaFormat, StepNumber, VideoInfo } from "../types/download";
 import * as api from "../services/api";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faArrowLeft, faVideo, faList } from "@fortawesome/free-solid-svg-icons";
 import PlaylistDownloader from "../components/PlaylistDownloader";
 
+type Props = {
+  settings: AppSettings;
+  onDownloadStarted: (downloadId: string, title: string, mediaType: "video" | "playlist") => void;
+};
+
 function createDefaultFileName(title: string, extension: string) {
-  const safe = title
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-zA-Z0-9-_]+/g, "-")
-    .replace(/^-|-$/g, "");
+  const safe = title.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z0-9-_]+/g, "-").replace(/^-|-$/g, "");
   return `${safe || "video"}.${extension}`;
 }
 
-export default function Downloader() {
+export default function Downloader({ settings, onDownloadStarted }: Props) {
   const [mode, setMode] = useState<"video" | "playlist">("video");
   const [activeStep, setActiveStep] = useState<StepNumber>(1);
   const [url, setUrl] = useState("");
@@ -39,8 +40,10 @@ export default function Downloader() {
     try {
       const info = await api.analyzeUrl(url.trim());
       setVideoInfo(info);
-      const defaultVideo = info.videoFormats.find((format) => format.quality === "720p") ?? info.videoFormats[0];
-      setSelectedFormat(defaultVideo ?? null);
+      const preferred = settings.preferredMediaType === "audio"
+        ? info.audioFormats[0]
+        : info.videoFormats.find((format) => format.quality === settings.defaultQuality) ?? info.videoFormats[0];
+      setSelectedFormat(preferred ?? info.videoFormats[0] ?? info.audioFormats[0] ?? null);
       setActiveStep(2);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Impossible d'analyser cette URL.");
@@ -49,75 +52,52 @@ export default function Downloader() {
     }
   };
 
-  const defaultFileName =
-    selectedFormat && videoInfo
-      ? createDefaultFileName(videoInfo.title, selectedFormat.extension)
-      : "";
+  const defaultFileName = selectedFormat && videoInfo
+    ? createDefaultFileName(videoInfo.title, selectedFormat.extension)
+    : "";
 
   return (
     <main className="mx-auto flex w-full min-w-0 flex-col items-center gap-8 px-4 py-8 sm:px-6 lg:px-10">
-      <div className="flex w-full max-w-5xl justify-center gap-2">
+      <div className="flex w-full max-w-5xl flex-wrap justify-center gap-2">
         <button type="button" className={mode === "video" ? "btn btn-primary" : "btn btn-outline"} onClick={() => setMode("video")}><FontAwesomeIcon icon={faVideo}/> Vidéo individuelle</button>
         <button type="button" className={mode === "playlist" ? "btn btn-primary" : "btn btn-outline"} onClick={() => setMode("playlist")}><FontAwesomeIcon icon={faList}/> Playlist complète</button>
       </div>
-      {mode === "playlist" ? <PlaylistDownloader /> : <div className="flex w-full min-w-0 max-w-5xl flex-col items-center gap-8">
-        <Stepper currentStep={activeStep} />
-        <div className="flex w-full min-w-0 justify-center">
-          {activeStep === 1 && (
-            <DownloadForm
-              url={url}
-              onUrlChange={(value) => { setUrl(value); setError(null); }}
-              onSubmit={handleAnalyze}
-              isAnalyzing={isAnalyzing}
-              error={error}
-            />
-          )}
-          {activeStep === 2 && videoInfo && (
-            <VideoPreview
-              videoInfo={videoInfo}
-              selectedFormat={selectedFormat}
-              onFormatChange={setSelectedFormat}
-              onContinue={() => {
+      {mode === "playlist" ? (
+        <PlaylistDownloader settings={settings} onDownloadStarted={onDownloadStarted} />
+      ) : (
+        <div className="flex w-full min-w-0 max-w-5xl flex-col items-center gap-8">
+          <Stepper currentStep={activeStep} />
+          <div className="flex w-full min-w-0 justify-center">
+            {activeStep === 1 && <DownloadForm url={url} onUrlChange={(value) => { setUrl(value); setError(null); }} onSubmit={handleAnalyze} isAnalyzing={isAnalyzing} error={error} />}
+            {activeStep === 2 && videoInfo && (
+              <VideoPreview videoInfo={videoInfo} selectedFormat={selectedFormat} onFormatChange={setSelectedFormat} onContinue={() => {
                 if (!selectedFormat) return;
-                // Initialise une seule fois avec le titre ; une suppression manuelle reste vide.
                 setCustomFileName(defaultFileName);
                 setActiveStep(3);
-              }}
-            />
-          )}
-          {activeStep === 3 && selectedFormat && (
-            <FolderSelector
-              selectedDirectoryName={selectedDirectoryName}
-              onDirectoryChange={setSelectedDirectoryName}
-              defaultFileName={defaultFileName}
-              fileName={customFileName}
-              onFileNameChange={setCustomFileName}
-              onContinue={() => setActiveStep(4)}
-            />
-          )}
-          {activeStep === 4 && videoInfo && selectedFormat && (
-            <DownloadScreen
-              videoInfo={videoInfo}
-              selectedFormat={selectedFormat}
-              destinationName={selectedDirectoryName ?? "Dossier de téléchargements du serveur"}
-              isCustomDestination={selectedDirectoryName !== null}
-              fileName={customFileName}
-              url={url}
-            />
-          )}
+              }} />
+            )}
+            {activeStep === 3 && selectedFormat && (
+              <FolderSelector selectedDirectoryName={selectedDirectoryName} onDirectoryChange={setSelectedDirectoryName} defaultFileName={defaultFileName} fileName={customFileName} onFileNameChange={setCustomFileName} onContinue={() => setActiveStep(4)} />
+            )}
+            {activeStep === 4 && videoInfo && selectedFormat && (
+              <DownloadScreen
+                videoInfo={videoInfo}
+                selectedFormat={selectedFormat}
+                destinationName={selectedDirectoryName ?? "Dossier de téléchargements du serveur"}
+                isCustomDestination={selectedDirectoryName !== null}
+                fileName={customFileName}
+                url={url}
+                onDownloadStarted={(downloadId) => onDownloadStarted(downloadId, videoInfo.title, "video")}
+              />
+            )}
+          </div>
+          <div className="flex w-full justify-center">
+            <button type="button" className="btn btn-primary h-10 w-10 rounded-full" disabled={activeStep === 1} onClick={() => setActiveStep((step) => (step - 1) as StepNumber)} aria-label="Revenir à l'étape précédente">
+              <FontAwesomeIcon icon={faArrowLeft} />
+            </button>
+          </div>
         </div>
-        <div className="flex w-full justify-center">
-          <button
-            type="button"
-            className="btn btn-primary h-10 w-10 rounded-full"
-            disabled={activeStep === 1}
-            onClick={() => setActiveStep((step) => (step - 1) as StepNumber)}
-            aria-label="Revenir à l'étape précédente"
-          >
-            <FontAwesomeIcon icon={faArrowLeft} />
-          </button>
-        </div>
-      </div>}
+      )}
     </main>
   );
 }
