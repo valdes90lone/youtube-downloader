@@ -37,9 +37,6 @@ def playlist_analyze():
 def _playlist_job(jid,url,quality,title,total_count,root):
  folder=root/jid;folder.mkdir(parents=True,exist_ok=False);media=folder/_stem(title);media.mkdir()
  state={"total":total_count,"current":0,"completed":0}
- def playlist_hook(d):
-  state["total"]=d.get("playlist_count") or d.get("playlist_index") or state["total"]
-  manager.publish(jid,status="downloading",totalVideos=state["total"])
  def hook(d):
   if d.get("status")=="downloading":
    state["current"]=d.get("playlist_index") or state["current"];total=d.get("total_bytes") or d.get("total_bytes_estimate");done=d.get("downloaded_bytes") or 0
@@ -61,8 +58,9 @@ def playlist_start():
  d=request.get_json(silent=True) or {};url=validate_url(d.get("url"));quality=str(d.get("quality","720"))
  if quality not in {"360","480","720","1080","best"}:raise ValidationError("Qualité invalide.")
  title=str(d.get("title") or "Playlist YouTube")
- job=manager.create({"mediaType":"playlist","playlistTitle":title})
- manager.start(job.id,_playlist_job,job.id,url,quality,title,current_app.config["DOWNLOAD_DIR"])
+ count=max(0,min(int(d.get("videoCount") or 0),current_app.config["PLAYLIST_MAX_ENTRIES"]))
+ job=manager.create({"mediaType":"playlist","playlistTitle":title,"totalVideos":count})
+ manager.start(job.id,_playlist_job,job.id,url,quality,title,count,current_app.config["DOWNLOAD_DIR"])
  return jsonify({"downloadId":job.id,"status":"queued"}),202
 @download_bp.get("/download/<job_id>/events")
 def events(job_id):
