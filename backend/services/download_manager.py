@@ -45,7 +45,7 @@ class DownloadManager:
         channel = queue.Queue()
         with job.lock:
             job.subscribers.append(channel)
-            channel.put({"downloadId": job.id, "status": job.status, "progress": job.progress, "message": job.message})
+            channel.put({"downloadId": job.id, "status": job.status, "progress": job.progress, "message": job.message, **({"fileUrl": f"/api/download/{job.id}/file"} if job.filepath else {})})
         return channel
 
     def unsubscribe(self, job_id, channel):
