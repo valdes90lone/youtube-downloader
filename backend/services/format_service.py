@@ -1,12 +1,24 @@
 def _size_label(size):
-    if not size:
+    if not size or size <= 0:
         return None
     mb = size / (1024 * 1024)
-    return f"{mb:.1f} MB" if mb < 1024 else f"{mb / 1024:.2f} GB"
+    return f"≈ {mb:.1f} MB" if mb < 1024 else f"≈ {mb / 1024:.2f} GB"
+
+
+def _estimate_size(item, duration):
+    """Estimate bytes from yt-dlp's bitrate (kbps) and media duration."""
+    direct_size = item.get("filesize") or item.get("filesize_approx")
+    if direct_size:
+        return direct_size
+    bitrate = item.get("tbr") or item.get("abr")
+    if duration and bitrate:
+        return int((float(bitrate) * 1000 / 8) * float(duration))
+    return None
 
 
 def build_formats(info):
     raw = info.get("formats") or []
+    duration = info.get("duration")
     videos, audios = [], []
     seen_video, seen_audio = set(), set()
 
@@ -17,7 +29,7 @@ def build_formats(info):
     ):
         fmt_id = str(item.get("format_id", ""))
         vcodec, acodec = item.get("vcodec"), item.get("acodec")
-        size = _size_label(item.get("filesize") or item.get("filesize_approx"))
+        size = _size_label(_estimate_size(item, duration))
 
         if vcodec and vcodec != "none" and item.get("height"):
             height = item["height"]
@@ -31,7 +43,7 @@ def build_formats(info):
                 "quality": f"{height}p",
                 "resolution": f'{item.get("width") or "?"} × {height}',
                 "extension": "mp4" if item.get("ext") in {"mp4", "m4v"} else "webm",
-                "fileSize": size or "Taille inconnue",
+                "fileSize": size or "Estimation indisponible",
                 "hasAudio": bool(acodec and acodec != "none"),
             })
 
@@ -48,7 +60,7 @@ def build_formats(info):
                 "id": fmt_id,
                 "bitrate": f"{round(abr)} kbps" if abr else "Standard",
                 "extension": ext,
-                "fileSize": size or "Taille inconnue",
+                "fileSize": size or "Estimation indisponible",
             })
 
         if len(videos) >= 8 and len(audios) >= 5:
