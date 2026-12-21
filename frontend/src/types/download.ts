@@ -45,3 +45,24 @@ export type VideoInfo = {
 };
 
 export type MediaFormat = VideoFormat | AudioFormat;
+
+
+export type PlaylistVideo = {
+  id: string;
+  title: string;
+  url: string | null;
+  thumbnailUrl?: string | null;
+  duration?: number | null;
+  index: number;
+};
+
+export type PlaylistInfo = {
+  title: string;
+  thumbnailUrl?: string | null;
+  author: string;
+  videoCount: number;
+  videos: PlaylistVideo[];
+};
+
+export type PlaylistScope = "all" | "first3" | "last3";
+export type PlaylistResolution = 360 | 480 | 720 | 1080 | "best";
