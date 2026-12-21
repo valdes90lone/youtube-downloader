@@ -30,7 +30,7 @@ export default function DownloadScreen({videoInfo,selectedFormat,destinationName
   async function handleStart() {
     setIsStarting(true); setMessage(null); setPercentage(0); setStatus("queued");
     try {
-      const {downloadId}=await api.startDownload({url,formatId:selectedFormat.id,fileName});
+      const {downloadId}=await api.startDownload({url,formatId:selectedFormat.id,kind:selectedFormat.kind,extension:selectedFormat.extension,fileName});
       let close=()=>{};
       close=api.subscribeToProgress(downloadId,(event:DownloadEvent)=>{
         if(event.progress!==null && event.progress!==undefined) setPercentage(event.progress);
